@@ -79,7 +79,7 @@ begin
     insert into public.projects (
       id, stage, name, description, technologies, image_url, github_url, live_demo_url, status, is_placeholder, sort_order
     ) values
-      ('foodbridge-ai', s, 'FoodBridge AI', 'Project placeholder for FoodBridge AI. Details, technologies, screenshots, repository link, live demo link, and verified status can be updated directly through the Admin Dashboard.', '["AI / ML","Editable Stack"]'::jsonb, null, null, null, 'Placeholder // Configurable', true, 1),
+      ('shareaplate', s, 'ShareAplate', 'Project placeholder for ShareAplate. Details, technologies, screenshots, repository link, live demo link, and verified status can be updated directly through the Admin Dashboard.', '["AI / ML","Editable Stack"]'::jsonb, null, null, null, 'Placeholder // Configurable', true, 1),
       ('amulya-companion', s, 'Amulya Companion', 'Project placeholder for Amulya Companion (amulya-companion). Add project summary, technology tags, preview image, GitHub URL, live URL, and current status via the Admin Dashboard.', '["Software / AI","Editable Stack"]'::jsonb, null, null, null, 'Placeholder // Configurable', true, 2)
     on conflict (id, stage) do nothing;
 

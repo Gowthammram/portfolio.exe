@@ -103,10 +103,10 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
   ],
   projects: [
     {
-      id: "foodbridge-ai",
-      name: "FoodBridge AI",
+      id: "shareaplate",
+      name: "ShareAplate",
       description:
-        "Project placeholder for FoodBridge AI. Details, technologies, screenshots, repository link, live demo link, and verified status can be updated directly through the Admin Dashboard.",
+        "Project placeholder for ShareAplate. Details, technologies, screenshots, repository link, live demo link, and verified status can be updated directly through the Admin Dashboard.",
       technologies: ["AI / ML", "Editable Stack"],
       imageUrl: null,
       githubUrl: null,

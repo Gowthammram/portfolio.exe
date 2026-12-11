@@ -10,7 +10,7 @@ interface ProjectsSectionProps {
 }
 
 /**
- * Displays portfolio projects (starting with FoodBridge AI and Amulya Companion placeholders)
+ * Displays portfolio projects (starting with ShareAplate and Amulya Companion placeholders)
  * with image preview slot, tech badges, status, and conditional repository/demo links.
  */
 export function ProjectsSection({ projects }: ProjectsSectionProps) {
