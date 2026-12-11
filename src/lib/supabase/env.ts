@@ -7,7 +7,9 @@ export function getSupabasePublicEnv(): {
   anonKey: string;
 } | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  const anonKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
 
   if (!url || !anonKey) {
     return null;
@@ -22,4 +24,22 @@ export function isSupabaseConfigured(): boolean {
 export function getConfiguredAdminEmail(): string | null {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   return email && email.length > 0 ? email : null;
+}
+
+/** Returns names (never values) of missing required environment variables for diagnostics. */
+export function getMissingSupabaseEnvNames(): string[] {
+  const missing: string[] = [];
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()) {
+    missing.push("NEXT_PUBLIC_SUPABASE_URL");
+  }
+  if (
+    !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() &&
+    !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim()
+  ) {
+    missing.push("NEXT_PUBLIC_SUPABASE_ANON_KEY");
+  }
+  if (!getConfiguredAdminEmail()) {
+    missing.push("ADMIN_EMAIL");
+  }
+  return missing;
 }

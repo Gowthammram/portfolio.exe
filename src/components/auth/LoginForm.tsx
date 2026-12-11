@@ -8,11 +8,16 @@ import { GlassPanel } from "@/components/ui/GlassPanel";
 
 interface LoginFormProps {
   supabaseReady: boolean;
+  missingEnvNames?: string[];
   initialNotice?: string;
 }
 
 /** Private administrator login form. Contains zero public registration paths. */
-export function LoginForm({ supabaseReady, initialNotice }: LoginFormProps) {
+export function LoginForm({
+  supabaseReady,
+  missingEnvNames = [],
+  initialNotice,
+}: LoginFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -73,11 +78,14 @@ export function LoginForm({ supabaseReady, initialNotice }: LoginFormProps) {
             <span>Supabase Setup Required</span>
           </div>
           <p>
-            Supabase credentials (<code>NEXT_PUBLIC_SUPABASE_URL</code>,{" "}
-            <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>, and{" "}
-            <code>ADMIN_EMAIL</code>) are not configured in{" "}
-            <code>.env.local</code> yet. Follow{" "}
-            <code>docs/SUPABASE_SETUP.md</code> to activate authentication.
+            Missing environment variable(s):{" "}
+            <code>
+              {missingEnvNames.length > 0
+                ? missingEnvNames.join(", ")
+                : "NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, ADMIN_EMAIL"}
+            </code>
+            . Add them in Vercel Project Settings (or <code>.env.local</code>{" "}
+            locally) and redeploy. See <code>docs/SUPABASE_SETUP.md</code>.
           </p>
         </div>
       )}

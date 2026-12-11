@@ -2,10 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { LoginForm } from "@/components/auth/LoginForm";
-import {
-  getConfiguredAdminEmail,
-  isSupabaseConfigured,
-} from "@/lib/supabase/env";
+import { getMissingSupabaseEnvNames } from "@/lib/supabase/env";
 
 interface LoginPageProps {
   searchParams: Promise<{ status?: string; error?: string }>;
@@ -13,7 +10,8 @@ interface LoginPageProps {
 
 async function LoginContent({ searchParams }: LoginPageProps) {
   const params = await searchParams;
-  const supabaseReady = isSupabaseConfigured() && getConfiguredAdminEmail() !== null;
+  const missingEnvNames = getMissingSupabaseEnvNames();
+  const supabaseReady = missingEnvNames.length === 0;
 
   let notice: string | undefined;
   if (params.error === "unauthorized") {
@@ -22,7 +20,13 @@ async function LoginContent({ searchParams }: LoginPageProps) {
     notice = "Please sign in with your administrator credentials.";
   }
 
-  return <LoginForm supabaseReady={supabaseReady} initialNotice={notice} />;
+  return (
+    <LoginForm
+      supabaseReady={supabaseReady}
+      missingEnvNames={missingEnvNames}
+      initialNotice={notice}
+    />
+  );
 }
 
 export default function LoginPage({ searchParams }: LoginPageProps) {
