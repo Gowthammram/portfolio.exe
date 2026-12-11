@@ -23,7 +23,7 @@ const optionalContactHref = z
 
 export const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid administrator email"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
+  password: z.string().min(1, "Password is required"),
 });
 
 export const profileSchema = z.object({

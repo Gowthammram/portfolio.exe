@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Lock, LogIn, ShieldCheck } from "lucide-react";
+import { SignOutButton } from "@/components/auth/SignOutButton";
 import { ActionButton } from "@/components/ui/ActionButton";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 
@@ -10,6 +11,8 @@ interface LoginFormProps {
   supabaseReady: boolean;
   missingEnvNames?: string[];
   initialNotice?: string;
+  redirectTo?: string;
+  authenticatedNonAdmin?: boolean;
 }
 
 /** Private administrator login form. Contains zero public registration paths. */
@@ -17,6 +20,8 @@ export function LoginForm({
   supabaseReady,
   missingEnvNames = [],
   initialNotice,
+  redirectTo = "/admin",
+  authenticatedNonAdmin = false,
 }: LoginFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -46,7 +51,7 @@ export function LoginForm({
         return;
       }
 
-      router.push("/admin");
+      router.replace(redirectTo);
       router.refresh();
     } catch {
       setErrorMessage("Network error while contacting authentication server.");
@@ -82,7 +87,7 @@ export function LoginForm({
             <code>
               {missingEnvNames.length > 0
                 ? missingEnvNames.join(", ")
-                : "NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, ADMIN_EMAIL"}
+                : "NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or NEXT_PUBLIC_SUPABASE_ANON_KEY)"}
             </code>
             . Add them in Vercel Project Settings (or <code>.env.local</code>{" "}
             locally) and redeploy. See <code>docs/SUPABASE_SETUP.md</code>.
@@ -93,9 +98,14 @@ export function LoginForm({
       {errorMessage && (
         <div
           role="alert"
-          className="mb-5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200"
+          className="mb-5 space-y-3 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200"
         >
-          {errorMessage}
+          <p>{errorMessage}</p>
+          {authenticatedNonAdmin && (
+            <div>
+              <SignOutButton />
+            </div>
+          )}
         </div>
       )}
 
@@ -134,7 +144,7 @@ export function LoginForm({
             type="password"
             autoComplete="current-password"
             required
-            minLength={8}
+            minLength={1}
             disabled={!supabaseReady || submitting}
             value={password}
             onChange={(e) => setPassword(e.target.value)}

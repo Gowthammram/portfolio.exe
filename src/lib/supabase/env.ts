@@ -21,9 +21,24 @@ export function isSupabaseConfigured(): boolean {
   return getSupabasePublicEnv() !== null;
 }
 
+export function getConfiguredAdminEmails(): string[] {
+  const raw = [
+    process.env.ADMIN_EMAIL ?? "",
+    process.env.ADMIN_EMAILS ?? "",
+  ].join(",");
+
+  const unique = new Set(
+    raw
+      .split(",")
+      .map((entry) => entry.trim().toLowerCase())
+      .filter((entry) => entry.length > 0)
+  );
+
+  return Array.from(unique);
+}
+
 export function getConfiguredAdminEmail(): string | null {
-  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  return email && email.length > 0 ? email : null;
+  return getConfiguredAdminEmails()[0] ?? null;
 }
 
 /** Returns names (never values) of missing required environment variables for diagnostics. */
@@ -36,10 +51,19 @@ export function getMissingSupabaseEnvNames(): string[] {
     !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() &&
     !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim()
   ) {
-    missing.push("NEXT_PUBLIC_SUPABASE_ANON_KEY");
-  }
-  if (!getConfiguredAdminEmail()) {
-    missing.push("ADMIN_EMAIL");
+    missing.push(
+      "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or NEXT_PUBLIC_SUPABASE_ANON_KEY)"
+    );
   }
   return missing;
+}
+
+/** Restricts post-login redirects to internal /admin paths to prevent open redirects. */
+export function sanitizeAdminRedirect(raw: string | null | undefined): string {
+  if (!raw) return "/admin";
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith("/admin") || trimmed.startsWith("//")) {
+    return "/admin";
+  }
+  return trimmed;
 }

@@ -1,17 +1,17 @@
 import { NextResponse } from "next/server";
 import { loginSchema } from "@/lib/content/validation";
-import { getConfiguredAdminEmail } from "@/lib/supabase/env";
+import { getConfiguredAdminEmails } from "@/lib/supabase/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
-  const adminEmail = getConfiguredAdminEmail();
+  const adminEmails = getConfiguredAdminEmails();
   const supabase = await createServerSupabaseClient();
 
-  if (!supabase || !adminEmail) {
+  if (!supabase) {
     return NextResponse.json(
       {
         error:
-          "Supabase and ADMIN_EMAIL are not configured. Complete docs/SUPABASE_SETUP.md first.",
+          "Supabase environment variables are not configured. Complete docs/SUPABASE_SETUP.md first.",
       },
       { status: 503 }
     );
@@ -34,8 +34,8 @@ export async function POST(request: Request) {
 
   const { email, password } = parsed.data;
 
-  // Reject non-admin emails before creating any session
-  if (email.toLowerCase() !== adminEmail) {
+  // Reject non-admin emails before creating any session when server allowlist is configured
+  if (adminEmails.length > 0 && !adminEmails.includes(email.toLowerCase())) {
     return NextResponse.json(
       { error: "Invalid administrator credentials." },
       { status: 401 }
@@ -54,12 +54,15 @@ export async function POST(request: Request) {
     );
   }
 
-  // Double-check PostgreSQL admin allowlist
+  // Verify PostgreSQL admin allowlist (never trust client-side flags or user_metadata)
   const { data: isDbAdmin, error: rpcError } = await supabase.rpc("is_admin");
   if (rpcError || isDbAdmin !== true) {
     await supabase.auth.signOut();
     return NextResponse.json(
-      { error: "Account is not authorized in admin_users." },
+      {
+        error:
+          "Account is authenticated but not authorized in public.admin_users.",
+      },
       { status: 403 }
     );
   }

@@ -10,7 +10,7 @@ Follow these steps in order when you are ready to connect **GOWTHAM.EXE** to you
 2. Choose a strong database password and save it somewhere safe (do **not** put it inside code).
 3. Once created, open **Project Settings -> API** and copy:
    - **Project URL** (`NEXT_PUBLIC_SUPABASE_URL`)
-   - **anon / public key** (`NEXT_PUBLIC_SUPABASE_ANON_KEY`)
+   - **Publishable / anon public key** (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` or `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
    - **service_role key** (`SUPABASE_SERVICE_ROLE_KEY`) — *optional, server-only, never expose to browser*.
 
 ---
@@ -21,11 +21,11 @@ Follow these steps in order when you are ready to connect **GOWTHAM.EXE** to you
    ```powershell
    Copy-Item .env.example .env.local
    ```
-2. Fill in your keys and your single admin email:
+2. Fill in your keys and (optionally) your single admin email allowlist:
    ```env
    NEXT_PUBLIC_SITE_URL=http://localhost:3000
    NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key_here
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_publishable_or_anon_key_here
    SUPABASE_SERVICE_ROLE_KEY=your_service_role_key_here
    ADMIN_EMAIL=your-admin-email@example.com
    ```

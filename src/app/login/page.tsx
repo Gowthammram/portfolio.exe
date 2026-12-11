@@ -1,20 +1,35 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { LoginForm } from "@/components/auth/LoginForm";
-import { getMissingSupabaseEnvNames } from "@/lib/supabase/env";
+import { getCachedAdminSession } from "@/lib/supabase/admin";
+import {
+  getMissingSupabaseEnvNames,
+  sanitizeAdminRedirect,
+} from "@/lib/supabase/env";
 
 interface LoginPageProps {
-  searchParams: Promise<{ status?: string; error?: string }>;
+  searchParams: Promise<{ status?: string; error?: string; redirect?: string }>;
 }
 
 async function LoginContent({ searchParams }: LoginPageProps) {
   const params = await searchParams;
+  const redirectTo = sanitizeAdminRedirect(params.redirect);
   const missingEnvNames = getMissingSupabaseEnvNames();
   const supabaseReady = missingEnvNames.length === 0;
 
+  let authenticatedNonAdmin = false;
+  if (supabaseReady) {
+    const auth = await getCachedAdminSession();
+    if (auth.ok) {
+      redirect(redirectTo);
+    }
+    authenticatedNonAdmin = auth.reason === "forbidden";
+  }
+
   let notice: string | undefined;
-  if (params.error === "unauthorized") {
+  if (params.error === "unauthorized" || authenticatedNonAdmin) {
     notice = "That account is not authorized to access the Admin Dashboard.";
   } else if (params.status === "setup-required" && supabaseReady) {
     notice = "Please sign in with your administrator credentials.";
@@ -25,6 +40,8 @@ async function LoginContent({ searchParams }: LoginPageProps) {
       supabaseReady={supabaseReady}
       missingEnvNames={missingEnvNames}
       initialNotice={notice}
+      redirectTo={redirectTo}
+      authenticatedNonAdmin={authenticatedNonAdmin}
     />
   );
 }

@@ -35,9 +35,9 @@ git push -u origin main
 3. Add these **Environment Variables** in Vercel (`Production` and optionally `Preview`):
    - `NEXT_PUBLIC_SITE_URL` = `https://your-project.vercel.app` (or your custom domain)
    - `NEXT_PUBLIC_SUPABASE_URL` = your Supabase Project URL
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = your Supabase anon public key
-   - `SUPABASE_SERVICE_ROLE_KEY` = your Supabase service role key *(server-only)*
-   - `ADMIN_EMAIL` = your single authorized administrator email
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `NEXT_PUBLIC_SUPABASE_ANON_KEY`) = your Supabase publishable / anon public key
+   - `SUPABASE_SERVICE_ROLE_KEY` = your Supabase service role key *(optional, server-only)*
+   - `ADMIN_EMAIL` = your single authorized administrator email *(optional extra server-side allowlist alongside `public.admin_users`)*
 4. Click **Deploy**.
 
 ---

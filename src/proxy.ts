@@ -15,9 +15,11 @@ export async function proxy(request: NextRequest) {
     },
   });
 
+  const isAdminPage = request.nextUrl.pathname.startsWith("/admin");
+
   const env = getSupabasePublicEnv();
   if (!env) {
-    if (request.nextUrl.pathname.startsWith("/admin")) {
+    if (isAdminPage) {
       return NextResponse.redirect(
         new URL("/login?status=setup-required", request.url)
       );
@@ -46,13 +48,18 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (request.nextUrl.pathname.startsWith("/admin") && !user) {
-    return NextResponse.redirect(new URL("/login", request.url));
+  if (isAdminPage && !user) {
+    const loginUrl = new URL("/login", request.url);
+    const requestedPath = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+    if (requestedPath !== "/admin") {
+      loginUrl.searchParams.set("redirect", requestedPath);
+    }
+    return NextResponse.redirect(loginUrl);
   }
 
   return response;
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/login"],
+  matcher: ["/admin", "/admin/:path*", "/api/admin/:path*", "/login"],
 };
