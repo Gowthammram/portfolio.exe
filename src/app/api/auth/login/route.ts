@@ -36,9 +36,10 @@ export async function POST(request: Request) {
 
   // Reject non-admin emails before creating any session when server allowlist is configured
   if (adminEmails.length > 0 && !adminEmails.includes(email.toLowerCase())) {
+    console.warn("[auth/login] Rejected login: email is not in ADMIN_EMAIL allowlist.");
     return NextResponse.json(
-      { error: "Invalid administrator credentials." },
-      { status: 401 }
+      { error: "Account is not authorized in the administrator email allowlist." },
+      { status: 403 }
     );
   }
 
@@ -48,15 +49,57 @@ export async function POST(request: Request) {
   });
 
   if (error || !data.user) {
+    const code = error?.code ?? null;
+    const message = error?.message ?? "Missing user in signInWithPassword response.";
+
+    console.error("[auth/login] Supabase signInWithPassword failed", {
+      name: error?.name ?? "UnknownAuthError",
+      code,
+      status: error?.status ?? null,
+      message,
+    });
+
+    if (code === "email_not_confirmed" || /email not confirmed/i.test(message)) {
+      return NextResponse.json(
+        { error: "Administrator email is not confirmed in Supabase Auth." },
+        { status: 401 }
+      );
+    }
+
+    if (
+      (!error && !data.user) ||
+      code === "invalid_credentials" ||
+      /invalid login credentials/i.test(message)
+    ) {
+      return NextResponse.json(
+        { error: "Invalid email or password." },
+        { status: 401 }
+      );
+    }
+
     return NextResponse.json(
-      { error: "Invalid administrator credentials." },
-      { status: 401 }
+      { error: "Authentication service configuration error. Check server logs." },
+      { status: 500 }
     );
   }
 
   // Verify PostgreSQL admin allowlist (never trust client-side flags or user_metadata)
   const { data: isDbAdmin, error: rpcError } = await supabase.rpc("is_admin");
-  if (rpcError || isDbAdmin !== true) {
+  if (rpcError) {
+    console.error("[auth/login] public.is_admin() RPC failed", {
+      code: rpcError.code ?? null,
+      message: rpcError.message,
+      hint: rpcError.hint ?? null,
+    });
+    await supabase.auth.signOut();
+    return NextResponse.json(
+      { error: "Database authorization check failed. Verify Supabase migrations." },
+      { status: 500 }
+    );
+  }
+
+  if (isDbAdmin !== true) {
+    console.warn("[auth/login] Authenticated user is not authorized in public.admin_users.");
     await supabase.auth.signOut();
     return NextResponse.json(
       {
