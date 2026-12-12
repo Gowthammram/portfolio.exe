@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Cpu, RotateCcw, Sparkles } from "lucide-react";
+import { Cpu, Eye, RotateCcw, Sparkles } from "lucide-react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import {
   pickRandomStreamGlyph,
@@ -28,8 +28,8 @@ interface TapRipple {
   alpha: number;
 }
 
-const STREAM_DURATION_MS = 700;
-const ASSEMBLE_DURATION_MS = 1500;
+const STREAM_DURATION_MS = 900;
+const ASSEMBLE_DURATION_MS = 1800;
 
 function hexToRgb(hex: string, fallback: [number, number, number]): [number, number, number] {
   const clean = hex.trim().replace("#", "");
@@ -61,8 +61,15 @@ export function MatrixPortrait({
 
   const [phase, setPhase] = useState<PortraitPhase>("initializing");
   const [usedPlaceholder, setUsedPlaceholder] = useState<boolean>(!imageUrl);
+  const [erroredUrl, setErroredUrl] = useState<string | null>(null);
   const [canvasUnavailable, setCanvasUnavailable] = useState(false);
   const [replayNonce, setReplayNonce] = useState(0);
+  const [isHovering, setIsHovering] = useState(false);
+  const [isPinnedReveal, setIsPinnedReveal] = useState(false);
+
+  const photoError = Boolean(imageUrl) && erroredUrl === imageUrl;
+  const hasPhoto = Boolean(imageUrl) && !photoError;
+  const revealPhoto = hasPhoto && (isHovering || isPinnedReveal);
 
   const pointerRef = useRef<{
     x: number;
@@ -70,10 +77,17 @@ export function MatrixPortrait({
     active: boolean;
     isTouch: boolean;
   }>({ x: -999, y: -999, active: false, isTouch: false });
+  const pointerDownPosRef = useRef<{ x: number; y: number } | null>(null);
   const ripplesRef = useRef<TapRipple[]>([]);
   const isVisibleRef = useRef(true);
+  const revealRef = useRef(false);
+
+  useEffect(() => {
+    revealRef.current = revealPhoto;
+  }, [revealPhoto]);
 
   const handleReplay = useCallback(() => {
+    setIsPinnedReveal(false);
     setReplayNonce((n) => n + 1);
   }, []);
 
@@ -111,7 +125,6 @@ export function MatrixPortrait({
     let cellSize = width < 360 ? 9 : width < 460 ? 8 : 7;
     let particles: PortraitParticle[] = [];
     let columns: RainColumn[] = [];
-    let photoCanvas: HTMLCanvasElement | null = null;
 
     const buildRainColumns = (w: number, h: number, colStep: number): RainColumn[] => {
       const count = Math.max(12, Math.floor(w / (colStep * 1.9)));
@@ -149,8 +162,7 @@ export function MatrixPortrait({
       });
 
       if (cancelled) return;
-      photoCanvas = sampled.photoCanvas;
-      setUsedPlaceholder(sampled.usedFallbackPlaceholder);
+      setUsedPlaceholder(!imageUrl || (sampled.usedFallbackPlaceholder && photoError));
 
       const centerX = width * 0.5;
       const centerY = height * 0.48;
@@ -188,15 +200,13 @@ export function MatrixPortrait({
     };
 
     const drawStaticReducedFrame = () => {
+      if (revealRef.current) {
+        ctx.clearRect(0, 0, width, height);
+        return;
+      }
+
       ctx.fillStyle = "#030506";
       ctx.fillRect(0, 0, width, height);
-
-      if (photoCanvas) {
-        ctx.save();
-        ctx.globalAlpha = 0.95;
-        ctx.drawImage(photoCanvas, 0, 0, width, height);
-        ctx.restore();
-      }
 
       const fontSize = Math.max(8, cellSize + 1.5);
       ctx.font = `600 ${fontSize}px var(--font-jetbrains-mono), monospace`;
@@ -204,10 +214,8 @@ export function MatrixPortrait({
       ctx.textBaseline = "middle";
 
       for (const p of particles) {
-        if (photoCanvas && p.edge < 0.28) continue;
         const [r, g, b] = p.useSecondaryAccent ? secondaryRgb : primaryRgb;
-        const baseAlpha = Math.min(0.95, 0.18 + p.luminance * 0.8);
-        const alpha = photoCanvas ? baseAlpha * 0.3 : baseAlpha;
+        const alpha = Math.min(0.95, 0.18 + p.luminance * 0.8);
         ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
         ctx.fillText(p.char, p.x, p.y);
       }
@@ -242,31 +250,16 @@ export function MatrixPortrait({
         setPhase("locked");
       }
 
-      // Soft persistence trail during stream/assembly, cleaner dark clear once locked
-      const fadeAlpha = currentPhase === "locked" ? 0.34 : 0.24;
-      ctx.fillStyle = `rgba(3, 5, 6, ${fadeAlpha})`;
-      ctx.fillRect(0, 0, width, height);
+      const isRevealing = revealRef.current;
 
-      // Reveal the actual uploaded photograph smoothly during assembly so the person is clearly recognizable
-      const photoRevealProgress = photoCanvas
-        ? Math.max(
-            0,
-            Math.min(
-              1,
-              (elapsed - STREAM_DURATION_MS * 0.65) /
-                (STREAM_DURATION_MS * 0.35 + ASSEMBLE_DURATION_MS)
-            )
-          )
-        : 0;
-      const photoRevealAlpha = photoCanvas
-        ? easeOutCubic(photoRevealProgress) * 0.94
-        : 0;
-
-      if (photoCanvas && photoRevealAlpha > 0.01) {
-        ctx.save();
-        ctx.globalAlpha = photoRevealAlpha;
-        ctx.drawImage(photoCanvas, 0, 0, width, height);
-        ctx.restore();
+      if (isRevealing) {
+        // Clear to transparent so the hovered/tapped native <img> is 100% sharp
+        ctx.clearRect(0, 0, width, height);
+      } else {
+        // Matrix code stream & pixel-glyph reconstruction on dark canvas
+        const fadeAlpha = currentPhase === "locked" ? 0.34 : 0.24;
+        ctx.fillStyle = `rgba(3, 5, 6, ${fadeAlpha})`;
+        ctx.fillRect(0, 0, width, height);
       }
 
       const fontSize = Math.max(8, cellSize + 1.5);
@@ -274,18 +267,17 @@ export function MatrixPortrait({
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      // 1. Matrix rain streams (vivid early, subtle ambient over photo once revealed)
-      const rainOpacityScale =
-        currentPhase === "streaming"
-          ? 0.92
-          : currentPhase === "assembling"
-          ? Math.max(
-              photoCanvas ? 0.08 : 0.14,
-              0.92 - ((elapsed - STREAM_DURATION_MS) / ASSEMBLE_DURATION_MS) * 0.82
-            )
-          : photoCanvas
-          ? 0.07
-          : 0.12;
+      // 1. Matrix rain streams (vivid in code mode, subtle faint edge stream when photo revealed)
+      const rainOpacityScale = isRevealing
+        ? 0.06
+        : currentPhase === "streaming"
+        ? 0.92
+        : currentPhase === "assembling"
+        ? Math.max(
+            0.16,
+            0.92 - ((elapsed - STREAM_DURATION_MS) / ASSEMBLE_DURATION_MS) * 0.76
+          )
+        : 0.14;
 
       for (const col of columns) {
         col.y += col.speed * dt;
@@ -420,14 +412,8 @@ export function MatrixPortrait({
             0.98,
             eased * (0.16 + p.luminance * 0.82) * shimmer
           );
-          // Once the real photo is revealed, keep glyphs subtle on edge contours unless excited by hover/tap
-          const photoOverlayFactor = photoCanvas
-            ? Math.max(
-                p.edge > 0.24 ? 0.24 : 0.06,
-                1 - photoRevealAlpha * 0.95 + pointerBoost * 0.75
-              )
-            : 1;
-          const alpha = Math.min(0.95, baseAlpha * photoOverlayFactor);
+          // Hide dense glyphs over the face while photo is revealed; show full Matrix code when idle
+          const alpha = isRevealing ? 0 : baseAlpha;
           if (alpha < 0.02) continue;
 
           const useCyan = p.useSecondaryAccent || pointerBoost > 0.25;
@@ -472,7 +458,7 @@ export function MatrixPortrait({
       intersectionObserver.disconnect();
       resizeObserver.disconnect();
     };
-  }, [imageUrl, prefersReducedMotion, replayNonce]);
+  }, [imageUrl, hasPhoto, photoError, prefersReducedMotion, replayNonce]);
 
   const updatePointer = (clientX: number, clientY: number, isTouch: boolean) => {
     const canvas = canvasRef.current;
@@ -511,28 +497,61 @@ export function MatrixPortrait({
       {/* Interactive Canvas Viewport */}
       <div
         ref={containerRef}
-        className="scanline-overlay relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#030506]"
+        className={`${
+          revealPhoto ? "" : "scanline-overlay "
+        }relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#030506]`}
       >
+        {hasPhoto && imageUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={imageUrl}
+            alt={alt}
+            decoding="async"
+            onLoad={() => {
+              setUsedPlaceholder(false);
+            }}
+            onError={() => {
+              setErroredUrl(imageUrl);
+              setUsedPlaceholder(true);
+            }}
+            className={`absolute inset-0 h-full w-full object-cover object-[50%_35%] transition-opacity duration-500 ${
+              revealPhoto ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        )}
+
         {canvasUnavailable ? (
-          <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-            <p className="font-mono text-xs text-[var(--accent-primary)] uppercase">
-              Canvas Fallback Active
-            </p>
-            <p className="mt-2 text-xs text-[var(--text-secondary)]">
-              HTML5 Canvas rendering is unavailable in this browser environment.
-            </p>
-          </div>
+          !hasPhoto && (
+            <div className="flex h-full flex-col items-center justify-center px-6 text-center">
+              <p className="font-mono text-xs text-[var(--accent-primary)] uppercase">
+                Canvas Fallback Active
+              </p>
+              <p className="mt-2 text-xs text-[var(--text-secondary)]">
+                HTML5 Canvas rendering is unavailable in this browser environment.
+              </p>
+            </div>
+          )
         ) : (
           <canvas
             ref={canvasRef}
             role="img"
             aria-label={alt}
             style={{ touchAction: "pan-y" }}
-            onPointerMove={(e) =>
-              updatePointer(e.clientX, e.clientY, e.pointerType === "touch")
-            }
+            onPointerEnter={(e) => {
+              if (e.pointerType === "mouse" && hasPhoto) {
+                setIsHovering(true);
+              }
+            }}
+            onPointerMove={(e) => {
+              const isTouch = e.pointerType === "touch";
+              updatePointer(e.clientX, e.clientY, isTouch);
+              if (!isTouch && hasPhoto) {
+                setIsHovering(true);
+              }
+            }}
             onPointerDown={(e) => {
               const isTouch = e.pointerType === "touch";
+              pointerDownPosRef.current = { x: e.clientX, y: e.clientY };
               updatePointer(e.clientX, e.clientY, isTouch);
               const rect = e.currentTarget.getBoundingClientRect();
               ripplesRef.current.push({
@@ -542,43 +561,82 @@ export function MatrixPortrait({
                 alpha: 1,
               });
             }}
-            onPointerUp={() => {
+            onPointerUp={(e) => {
               pointerRef.current.active = false;
+              const startPos = pointerDownPosRef.current;
+              pointerDownPosRef.current = null;
+              if (hasPhoto && startPos) {
+                const moveDist = Math.hypot(
+                  e.clientX - startPos.x,
+                  e.clientY - startPos.y
+                );
+                if (moveDist < 12) {
+                  setIsPinnedReveal((prev) => !prev);
+                }
+              }
             }}
             onPointerCancel={() => {
               pointerRef.current.active = false;
+              pointerDownPosRef.current = null;
             }}
             onPointerLeave={() => {
               pointerRef.current.active = false;
+              pointerDownPosRef.current = null;
+              setIsHovering(false);
             }}
-            className="block h-full w-full cursor-crosshair select-none"
+            className="relative z-10 block h-full w-full cursor-pointer select-none"
           />
         )}
 
         {/* Subtle Source Mode Badge */}
-        <div className="pointer-events-none absolute top-3 left-3 rounded-md border border-white/10 bg-black/65 px-2.5 py-1 font-mono text-[10px] tracking-wider text-[var(--text-secondary)] backdrop-blur-sm">
-          {usedPlaceholder ? "SRC // PLACEHOLDER" : "SRC // PHOTO_FEED"}
+        <div className="pointer-events-none absolute top-3 left-3 z-20 rounded-md border border-white/10 bg-black/65 px-2.5 py-1 font-mono text-[10px] tracking-wider text-[var(--text-secondary)] backdrop-blur-sm">
+          {usedPlaceholder
+            ? "SRC // PLACEHOLDER"
+            : revealPhoto
+            ? "SRC // PHOTO_FEED"
+            : "SRC // MATRIX_CODE"}
         </div>
       </div>
 
       {/* Bottom Interactive Controls */}
       <div className="mt-3 flex items-center justify-between gap-2 font-mono text-[11px] text-[var(--text-muted)]">
         <span className="truncate">
-          {prefersReducedMotion
+          {hasPhoto
+            ? revealPhoto
+              ? "Photo revealed — tap or move away for Matrix"
+              : "Hover or tap portrait to reveal photo"
+            : prefersReducedMotion
             ? "Static matrix mode (reduced motion)"
             : "Hover or tap canvas to ripple matrix"}
         </span>
 
-        {!prefersReducedMotion && !canvasUnavailable && (
-          <button
-            type="button"
-            onClick={handleReplay}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)]/50 hover:text-[var(--accent-primary)]"
-          >
-            <RotateCcw className="h-3 w-3" aria-hidden="true" />
-            <span>Replay</span>
-          </button>
-        )}
+        <div className="flex shrink-0 items-center gap-1.5">
+          {hasPhoto && (
+            <button
+              type="button"
+              onClick={() => setIsPinnedReveal((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] transition-colors ${
+                revealPhoto
+                  ? "border-[var(--accent-secondary)]/60 bg-[var(--accent-secondary)]/15 text-[var(--accent-secondary)]"
+                  : "border-white/10 bg-white/[0.03] text-[var(--text-secondary)] hover:border-[var(--accent-secondary)]/50 hover:text-[var(--accent-secondary)]"
+              }`}
+            >
+              <Eye className="h-3 w-3" aria-hidden="true" />
+              <span>{revealPhoto ? "Matrix" : "Reveal"}</span>
+            </button>
+          )}
+
+          {!prefersReducedMotion && !canvasUnavailable && (
+            <button
+              type="button"
+              onClick={handleReplay}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)]/50 hover:text-[var(--accent-primary)]"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              <span>Replay</span>
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
