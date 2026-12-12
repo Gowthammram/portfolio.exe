@@ -153,6 +153,10 @@ export function ParticleBackdrop() {
 
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
     const handleResize = () => {
+      // Ignore mobile address bar show/hide height changes when width hasn't changed
+      const widthDelta = Math.abs(window.innerWidth - width);
+      const heightDelta = Math.abs(window.innerHeight - height);
+      if (widthDelta < 16 && heightDelta < 120) return;
       if (resizeTimer) clearTimeout(resizeTimer);
       resizeTimer = setTimeout(setup, 200);
     };

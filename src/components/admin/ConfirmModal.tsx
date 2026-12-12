@@ -33,7 +33,7 @@ export function ConfirmModal({
       aria-labelledby="confirm-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 backdrop-blur-sm"
     >
-      <div className="glass-surface w-full max-w-md rounded-2xl border border-white/15 p-6 shadow-2xl">
+      <div className="glass-surface max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-white/15 p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <span

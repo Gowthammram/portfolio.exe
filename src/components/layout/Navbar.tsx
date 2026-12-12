@@ -58,6 +58,22 @@ export function Navbar({
     return () => observer.disconnect();
   }, [navItems]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth >= 1024) setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [mobileOpen]);
+
   return (
     <header className={`sticky top-0 z-50 w-full ${navStyleClasses[navStyle]}`}>
       <nav
@@ -140,7 +156,7 @@ export function Navbar({
             animate={{ opacity: 1, height: "auto" }}
             exit={shouldAnimate ? { opacity: 0, height: 0 } : undefined}
             transition={{ duration: 0.22 }}
-            className="overflow-hidden border-t border-white/[0.07] bg-[var(--bg-charcoal)]/95 backdrop-blur-xl lg:hidden"
+            className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/[0.07] bg-[var(--bg-charcoal)]/95 backdrop-blur-xl lg:hidden"
           >
             <div className="grid grid-cols-2 gap-1.5 px-4 py-4 sm:grid-cols-4">
               {navItems.map((item) => {
@@ -153,7 +169,7 @@ export function Navbar({
                       setActiveId(item.id);
                       setMobileOpen(false);
                     }}
-                    className={`rounded-lg px-3.5 py-2.5 font-mono text-xs tracking-wider uppercase transition-colors ${
+                    className={`flex min-h-[44px] items-center rounded-lg px-3.5 py-2.5 font-mono text-xs tracking-wider uppercase transition-colors ${
                       isActive
                         ? "bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]"
                         : "text-[var(--text-secondary)] hover:bg-white/[0.05] hover:text-[var(--accent-primary)]"

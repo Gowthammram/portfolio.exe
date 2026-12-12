@@ -11,7 +11,7 @@ import type {
 } from "@/types/portfolio";
 
 export const adminInputClass =
-  "w-full rounded-xl border border-white/12 bg-black/40 px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none";
+  "w-full rounded-xl border border-white/12 bg-black/40 px-3.5 py-2.5 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none sm:text-sm";
 
 export const adminLabelClass =
   "mb-1.5 block font-mono text-xs text-[var(--text-secondary)]";

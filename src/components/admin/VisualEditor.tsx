@@ -92,7 +92,7 @@ export function VisualEditor({
   return (
     <div className="grid gap-6 xl:grid-cols-12">
       {/* Left Column: Section Layout + Contextual Inspector */}
-      <div className="space-y-5 xl:col-span-5">
+      <div className="min-w-0 space-y-5 xl:col-span-5">
         <GlassPanel accent="green" className="p-5">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-display text-base font-semibold">
@@ -212,7 +212,7 @@ export function VisualEditor({
       </div>
 
       {/* Right Column: Live Interactive Preview */}
-      <GlassPanel accent="green" className="flex flex-col overflow-hidden xl:col-span-7">
+      <GlassPanel accent="green" className="flex min-w-0 flex-col overflow-hidden xl:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-black/40 px-4 py-3">
           <p className="font-mono text-xs text-[var(--accent-primary)]">
             LIVE PREVIEW // Click any section to edit
@@ -247,7 +247,7 @@ export function VisualEditor({
           </div>
         </div>
 
-        <div className="max-h-[960px] overflow-y-auto bg-[#030506] p-3 sm:p-4">
+        <div className="max-h-[75dvh] overflow-auto bg-[#030506] p-3 sm:max-h-[960px] sm:p-4">
           <div
             className={`${viewportWidthMap[viewport]} overflow-hidden rounded-xl border border-white/10 shadow-2xl transition-all duration-200`}
           >

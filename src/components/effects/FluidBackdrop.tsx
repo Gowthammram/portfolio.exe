@@ -69,12 +69,12 @@ export function FluidBackdrop() {
       {showGradients && (
         <>
           <div
-            className={`absolute -top-36 -left-32 h-[420px] w-[420px] rounded-full bg-[var(--accent-primary)]/[0.06] blur-[110px] ${
+            className={`absolute -top-24 -left-24 h-[240px] w-[240px] rounded-full bg-[var(--accent-primary)]/[0.06] blur-[70px] sm:-top-36 sm:-left-32 sm:h-[420px] sm:w-[420px] sm:blur-[110px] ${
               shouldAnimate ? "fluid-orb-slow" : ""
             }`}
           />
           <div
-            className={`absolute top-[18%] -right-32 h-[400px] w-[400px] rounded-full bg-[var(--accent-secondary)]/[0.06] blur-[120px] ${
+            className={`absolute top-[18%] -right-24 h-[220px] w-[220px] rounded-full bg-[var(--accent-secondary)]/[0.06] blur-[75px] sm:-right-32 sm:h-[400px] sm:w-[400px] sm:blur-[120px] ${
               shouldAnimate ? "fluid-orb-reverse" : ""
             }`}
           />

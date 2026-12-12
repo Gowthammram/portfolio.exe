@@ -8,6 +8,43 @@ const ALLOWED_MIME_TYPES = new Set([
 ]);
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
+function normalizeImageMime(rawMime: string): string {
+  const lower = rawMime.trim().toLowerCase();
+  if (lower === "image/jpg" || lower === "image/pjpeg") {
+    return "image/jpeg";
+  }
+  return lower;
+}
+
+/** Sniffs image MIME type from binary magic bytes when browser omits file.type. */
+function detectImageMime(bytes: Uint8Array): string | null {
+  if (bytes.length < 12) return null;
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return "image/jpeg";
+  }
+  if (
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47
+  ) {
+    return "image/png";
+  }
+  if (
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return "image/webp";
+  }
+  return null;
+}
+
 const extensionForMime = (mime: string): string => {
   switch (mime) {
     case "image/png":
@@ -73,13 +110,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "No image file provided." }, { status: 400 });
   }
 
-  if (!ALLOWED_MIME_TYPES.has(file.type)) {
-    return NextResponse.json(
-      { error: "Unsupported image format. Allowed: JPG, PNG, WEBP." },
-      { status: 400 }
-    );
-  }
-
   if (file.size <= 0 || file.size > MAX_FILE_SIZE_BYTES) {
     return NextResponse.json(
       { error: "Image must be between 1 byte and 5 MB." },
@@ -87,21 +117,33 @@ export async function POST(request: Request) {
     );
   }
 
-  const ext = extensionForMime(file.type);
-  const path = `${folder}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
   const buffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  const detectedMime = detectImageMime(bytes);
+  const declaredMime = normalizeImageMime(file.type);
+  const effectiveMime = declaredMime || detectedMime || "";
 
-  if (!matchesImageSignature(new Uint8Array(buffer), file.type)) {
+  if (!ALLOWED_MIME_TYPES.has(effectiveMime)) {
+    return NextResponse.json(
+      { error: "Unsupported image format. Allowed: JPG, PNG, WEBP." },
+      { status: 400 }
+    );
+  }
+
+  if (!matchesImageSignature(bytes, effectiveMime)) {
     return NextResponse.json(
       { error: "File contents do not match declared image format." },
       { status: 400 }
     );
   }
 
+  const ext = extensionForMime(effectiveMime);
+  const path = `${folder}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+
   const { error: uploadError } = await auth.supabase.storage
     .from("portfolio-media")
     .upload(path, buffer, {
-      contentType: file.type,
+      contentType: effectiveMime,
       upsert: false,
     });
 

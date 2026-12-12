@@ -38,7 +38,7 @@ export function AdvancedSettingsPanel({
 }: AdvancedSettingsPanelProps) {
   return (
     <div className="grid gap-6 xl:grid-cols-12">
-      <div className="space-y-5 xl:col-span-5">
+      <div className="min-w-0 space-y-5 xl:col-span-5">
         <GlassPanel accent="cyan" className="space-y-6 p-5 sm:p-6">
           <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
             <div className="flex items-center gap-2">
@@ -309,7 +309,7 @@ export function AdvancedSettingsPanel({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 pt-1">
+            <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
               {(
                 [
                   ["scrollReveals", "Scroll Reveals"],
@@ -347,11 +347,11 @@ export function AdvancedSettingsPanel({
       </div>
 
       {/* Live Theme Preview */}
-      <GlassPanel accent="green" className="flex flex-col overflow-hidden xl:col-span-7">
+      <GlassPanel accent="green" className="flex min-w-0 flex-col overflow-hidden xl:col-span-7">
         <div className="border-b border-white/[0.08] bg-black/40 px-4 py-3 font-mono text-xs text-[var(--accent-secondary)]">
           LIVE STYLE PREVIEW // Updates dynamically as you adjust settings
         </div>
-        <div className="max-h-[920px] overflow-y-auto bg-[#030506] p-3 sm:p-4">
+        <div className="max-h-[75dvh] overflow-auto bg-[#030506] p-3 sm:max-h-[920px] sm:p-4">
           <div className="overflow-hidden rounded-xl border border-white/10">
             <PortfolioView
               content={content}

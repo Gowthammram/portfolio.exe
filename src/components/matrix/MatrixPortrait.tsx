@@ -131,7 +131,8 @@ export function MatrixPortrait({
       height = Math.max(300, container.clientHeight);
       cellSize = width < 360 ? 9 : width < 460 ? 8 : 7;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const maxDpr = window.innerWidth < 768 ? 1.5 : 2;
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       canvas.style.width = `${width}px`;
@@ -404,13 +405,13 @@ export function MatrixPortrait({
     );
     intersectionObserver.observe(container);
 
-    // Re-sample smoothly if container resizes (e.g., mobile rotation / window resize)
+    // Re-sample smoothly if container width changes (e.g., mobile rotation / window resize)
     let resizeTimeout: ReturnType<typeof setTimeout> | null = null;
     const resizeObserver = new ResizeObserver(() => {
       if (resizeTimeout) clearTimeout(resizeTimeout);
       resizeTimeout = setTimeout(() => {
         const nextW = Math.max(240, container.clientWidth);
-        if (Math.abs(nextW - width) > 18) {
+        if (Math.abs(nextW - width) > 24) {
           void initializeScene();
         }
       }, 180);

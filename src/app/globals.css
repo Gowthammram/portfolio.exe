@@ -29,13 +29,15 @@
 html {
   scroll-behavior: smooth;
   color-scheme: dark;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   background-color: var(--bg-void);
   color: var(--text-primary);
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 ::selection {
@@ -65,7 +67,7 @@ body {
 }
 
 .section-rhythm {
-  padding-block: clamp(3rem, 6vw, var(--section-space, 5.5rem));
+  padding-block: clamp(2.5rem, 6vw, var(--section-space, 5.5rem));
 }
 
 .ambient-radial {

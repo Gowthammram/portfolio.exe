@@ -243,61 +243,61 @@ export function AdminDashboard({
   };
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-[1440px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
+    <main className="mx-auto flex min-h-dvh max-w-[1440px] min-w-0 flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
       {/* Top Studio Bar */}
       <header className="flex flex-col justify-between gap-4 border-b border-white/[0.08] pb-5 xl:flex-row xl:items-center">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]">
             <Terminal className="h-5 w-5" aria-hidden="true" />
           </span>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 font-mono text-[11px] text-[var(--accent-primary)] uppercase">
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Admin Session // {adminEmail}</span>
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="break-all">Admin Session // {adminEmail}</span>
             </div>
-            <h1 className="font-display text-2xl font-semibold text-[var(--text-primary)]">
+            <h1 className="font-display text-xl font-semibold text-[var(--text-primary)] sm:text-2xl">
               GOWTHAM.EXE // Studio CMS
             </h1>
           </div>
         </div>
 
         {/* Mode Switcher + Draft / Publish Actions */}
-        <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs">
-          <div className="flex items-center gap-1 rounded-xl border border-white/12 bg-black/40 p-1">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-xs sm:gap-2.5">
+          <div className="flex w-full flex-wrap items-center gap-1 rounded-xl border border-white/12 bg-black/40 p-1 sm:w-auto">
             <button
               type="button"
               onClick={() => setStudioMode("visual")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors ${
+              className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors sm:flex-initial sm:px-3 ${
                 studioMode === "visual"
                   ? "bg-[var(--accent-primary)]/20 text-[var(--accent-primary)]"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
-              <LayoutPanelLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <LayoutPanelLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Mode A: Visual</span>
             </button>
             <button
               type="button"
               onClick={() => setStudioMode("advanced")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors ${
+              className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors sm:flex-initial sm:px-3 ${
                 studioMode === "advanced"
                   ? "bg-[var(--accent-secondary)]/20 text-[var(--accent-secondary)]"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
-              <Sliders className="h-3.5 w-3.5" aria-hidden="true" />
+              <Sliders className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Mode B: Settings</span>
             </button>
             <button
               type="button"
               onClick={() => setStudioMode("forms")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors ${
+              className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors sm:flex-initial sm:px-3 ${
                 studioMode === "forms"
                   ? "bg-white/15 text-[var(--text-primary)]"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
-              <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
+              <ListChecks className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Forms</span>
             </button>
           </div>

@@ -71,11 +71,11 @@ export function PortfolioView({
       <div
         style={styleOverrides}
         data-font-preset={theme.fontPreset}
-        className={`flex min-h-screen flex-col ${widthClassMap[theme.containerWidth]}`}
+        className={`flex min-h-dvh min-w-0 flex-col ${widthClassMap[theme.containerWidth]}`}
       >
         <Navbar sections={content.sections} navStyle={theme.navStyle} />
 
-        <PageTransition className="flex-1">
+        <PageTransition className="min-w-0 flex-1">
           <main>
             {orderedSections.map((section) => {
               const isSelected = selectedSectionId === section.id;

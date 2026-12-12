@@ -28,7 +28,7 @@ export function HeroSection({
   return (
     <section
       id="home"
-      className="relative overflow-hidden border-b border-white/[0.06] pt-12 pb-16 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28"
+      className="relative overflow-hidden border-b border-white/[0.06] pt-8 pb-12 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28"
     >
       <div
         aria-hidden="true"
@@ -40,16 +40,16 @@ export function HeroSection({
         className="ambient-radial pointer-events-none absolute inset-0"
       />
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+      <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 sm:gap-10 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
         {/* Identity & Introduction */}
-        <div className="space-y-7 lg:col-span-7">
+        <div className="min-w-0 space-y-6 sm:space-y-7 lg:col-span-7">
           <SectionLabel index="01" label="System Identity" accent="green" />
 
           <div className="space-y-4">
             <p className="font-mono text-xs tracking-widest text-[var(--accent-secondary)] uppercase sm:text-sm">
               {profile.headline}
             </p>
-            <h1 className="font-display text-4xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-6xl">
+            <h1 className="font-display text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-6xl">
               {firstName}{" "}
               {restName && (
                 <span className="bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-secondary)] bg-clip-text text-transparent">
@@ -57,7 +57,7 @@ export function HeroSection({
                 </span>
               )}
             </h1>
-            <p className="max-w-xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
+            <p className="max-w-xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-lg">
               {profile.shortIntro}
             </p>
           </div>
@@ -76,11 +76,11 @@ export function HeroSection({
 
           {/* Primary Actions */}
           <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
-            <ActionButton href="#projects" variant="primary">
+            <ActionButton href="#projects" variant="primary" className="w-full sm:w-auto">
               <span>Explore Projects</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </ActionButton>
-            <ActionButton href="#contact" variant="secondary">
+            <ActionButton href="#contact" variant="secondary" className="w-full sm:w-auto">
               <Mail className="h-4 w-4" aria-hidden="true" />
               <span>Contact</span>
             </ActionButton>
@@ -116,9 +116,9 @@ export function HeroSection({
         </div>
 
         {/* Interactive Matrix Portrait Engine with Subtle Parallax & Floating Badge */}
-        <div className="relative lg:col-span-5">
+        <div className="relative min-w-0 lg:col-span-5">
           <ParallaxLayer offsetY={-18}>
-            <div className="relative">
+            <div className="relative mx-auto w-full max-w-[360px] sm:max-w-[420px] lg:max-w-none">
               <motion.div
                 animate={
                   floatEnabled

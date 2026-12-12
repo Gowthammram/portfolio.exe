@@ -62,7 +62,7 @@ export default function ResetPasswordPage({
   searchParams,
 }: ResetPasswordPageProps) {
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center px-4 py-12">
+    <main className="relative flex min-h-dvh flex-col items-center justify-center px-4 py-10 sm:py-12">
       <div
         aria-hidden="true"
         className="matrix-grid-surface pointer-events-none absolute inset-0 opacity-50"
