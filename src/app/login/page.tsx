@@ -10,7 +10,12 @@ import {
 } from "@/lib/supabase/env";
 
 interface LoginPageProps {
-  searchParams: Promise<{ status?: string; error?: string; redirect?: string }>;
+  searchParams: Promise<{
+    status?: string;
+    error?: string;
+    redirect?: string;
+    reset?: string;
+  }>;
 }
 
 async function LoginContent({ searchParams }: LoginPageProps) {
@@ -35,11 +40,18 @@ async function LoginContent({ searchParams }: LoginPageProps) {
     notice = "Please sign in with your administrator credentials.";
   }
 
+  let initialSuccess: string | undefined;
+  if (params.reset === "success") {
+    initialSuccess =
+      "Password updated successfully. Sign in with your new password.";
+  }
+
   return (
     <LoginForm
       supabaseReady={supabaseReady}
       missingEnvNames={missingEnvNames}
       initialNotice={notice}
+      initialSuccess={initialSuccess}
       redirectTo={redirectTo}
       authenticatedNonAdmin={authenticatedNonAdmin}
     />

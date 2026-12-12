@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Lock, LogIn, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Lock, LogIn, ShieldCheck } from "lucide-react";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { ActionButton } from "@/components/ui/ActionButton";
 import { GlassPanel } from "@/components/ui/GlassPanel";
@@ -11,6 +12,7 @@ interface LoginFormProps {
   supabaseReady: boolean;
   missingEnvNames?: string[];
   initialNotice?: string;
+  initialSuccess?: string;
   redirectTo?: string;
   authenticatedNonAdmin?: boolean;
 }
@@ -20,6 +22,7 @@ export function LoginForm({
   supabaseReady,
   missingEnvNames = [],
   initialNotice,
+  initialSuccess,
   redirectTo = "/admin",
   authenticatedNonAdmin = false,
 }: LoginFormProps) {
@@ -95,6 +98,16 @@ export function LoginForm({
         </div>
       )}
 
+      {initialSuccess && !errorMessage && (
+        <div
+          role="status"
+          className="mb-5 flex items-start gap-2.5 rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/10 px-4 py-3 text-xs text-[var(--accent-primary)]"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <p>{initialSuccess}</p>
+        </div>
+      )}
+
       {errorMessage && (
         <div
           role="alert"
@@ -132,12 +145,20 @@ export function LoginForm({
         </div>
 
         <div className="space-y-1.5">
-          <label
-            htmlFor="admin-password"
-            className="block font-mono text-xs text-[var(--text-secondary)]"
-          >
-            Password
-          </label>
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="admin-password"
+              className="block font-mono text-xs text-[var(--text-secondary)]"
+            >
+              Password
+            </label>
+            <Link
+              href="/forgot-password"
+              className="font-mono text-[11px] text-[var(--accent-secondary)] transition-colors hover:text-[var(--accent-primary)] hover:underline"
+            >
+              Forgot Password?
+            </Link>
+          </div>
           <input
             id="admin-password"
             name="password"

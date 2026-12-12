@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { RECOVERY_PENDING_COOKIE } from "@/lib/supabase/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export async function POST() {
@@ -6,5 +7,7 @@ export async function POST() {
   if (supabase) {
     await supabase.auth.signOut();
   }
-  return NextResponse.json({ ok: true });
+  const response = NextResponse.json({ ok: true });
+  response.cookies.delete(RECOVERY_PENDING_COOKIE);
+  return response;
 }

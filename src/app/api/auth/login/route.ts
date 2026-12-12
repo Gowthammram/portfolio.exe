@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { loginSchema } from "@/lib/content/validation";
-import { getConfiguredAdminEmails } from "@/lib/supabase/env";
+import {
+  getConfiguredAdminEmails,
+  RECOVERY_PENDING_COOKIE,
+} from "@/lib/supabase/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
@@ -110,5 +113,7 @@ export async function POST(request: Request) {
     );
   }
 
-  return NextResponse.json({ ok: true });
+  const response = NextResponse.json({ ok: true });
+  response.cookies.delete(RECOVERY_PENDING_COOKIE);
+  return response;
 }

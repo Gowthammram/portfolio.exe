@@ -58,6 +58,31 @@ export function getMissingSupabaseEnvNames(): string[] {
   return missing;
 }
 
+/** Cookie marking an in-progress password recovery session that cannot access /admin. */
+export const RECOVERY_PENDING_COOKIE = "gowtham_recovery_pending";
+
+/** Resolves the canonical site origin for auth redirects in local dev and production. */
+export function getSiteUrl(request?: Request): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
+  if (configured) {
+    return configured;
+  }
+
+  const vercelProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercelProdUrl) {
+    const normalized = vercelProdUrl.startsWith("http")
+      ? vercelProdUrl
+      : `https://${vercelProdUrl}`;
+    return normalized.replace(/\/+$/, "");
+  }
+
+  if (request) {
+    return new URL(request.url).origin;
+  }
+
+  return "http://localhost:3000";
+}
+
 /** Restricts post-login redirects to internal /admin paths to prevent open redirects. */
 export function sanitizeAdminRedirect(raw: string | null | undefined): string {
   if (!raw) return "/admin";

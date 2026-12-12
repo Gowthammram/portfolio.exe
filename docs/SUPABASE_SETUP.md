@@ -62,6 +62,11 @@ Open **Supabase Dashboard -> SQL Editor** and run these two files in order:
    insert into public.admin_users (user_id, email)
    values ('PASTE_USER_UUID_HERE', 'your-admin-email@example.com');
    ```
+4. In **Authentication -> URL Configuration**, configure password recovery redirects:
+   - **Site URL**: `http://localhost:3000` (locally) or `https://your-project.vercel.app` (production)
+   - **Redirect URLs**:
+     - `http://localhost:3000/reset-password`
+     - `https://your-project.vercel.app/reset-password`
 
 ---
 

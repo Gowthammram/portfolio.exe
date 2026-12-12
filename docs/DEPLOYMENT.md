@@ -46,7 +46,10 @@ git push -u origin main
 
 In **Supabase Dashboard -> Authentication -> URL Configuration**:
 - Set **Site URL** to `https://your-project.vercel.app`.
-- Add `https://your-project.vercel.app/**` to **Redirect URLs**.
+- Add these exact entries to **Redirect URLs** (for password recovery in both production and local development):
+  - `https://your-project.vercel.app/reset-password`
+  - `http://localhost:3000/reset-password`
+  - `https://your-project.vercel.app/**` (optional wildcard for preview/admin redirects)
 
 ---
 
