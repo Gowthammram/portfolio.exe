@@ -164,11 +164,13 @@ export interface SamplePortraitOptions {
   width: number;
   height: number;
   cellSize: number;
+  dpr?: number;
 }
 
 export interface SamplePortraitResult {
   cells: SampledCell[];
   usedFallbackPlaceholder: boolean;
+  photoCanvas: HTMLCanvasElement | null;
 }
 
 /**
@@ -180,9 +182,11 @@ export async function samplePortrait({
   width,
   height,
   cellSize,
+  dpr = 1,
 }: SamplePortraitOptions): Promise<SamplePortraitResult> {
   const safeW = Math.max(120, Math.round(width));
   const safeH = Math.max(120, Math.round(height));
+  const safeDpr = Math.max(1, Math.min(2, dpr));
 
   const offscreen = document.createElement("canvas");
   offscreen.width = safeW;
@@ -190,15 +194,27 @@ export async function samplePortrait({
   const ctx = offscreen.getContext("2d", { willReadFrequently: true });
 
   if (!ctx) {
-    return { cells: [], usedFallbackPlaceholder: true };
+    return { cells: [], usedFallbackPlaceholder: true, photoCanvas: null };
   }
 
   let usedFallbackPlaceholder = !imageUrl;
+  let photoCanvas: HTMLCanvasElement | null = null;
 
   if (imageUrl) {
     try {
       const img = await loadImage(imageUrl);
       drawCoverImage(ctx, img, safeW, safeH);
+
+      // Keep a crisp high-DPI cover-fitted copy of the photograph for clear reveal
+      const hiRes = document.createElement("canvas");
+      hiRes.width = Math.round(safeW * safeDpr);
+      hiRes.height = Math.round(safeH * safeDpr);
+      const hiResCtx = hiRes.getContext("2d");
+      if (hiResCtx) {
+        hiResCtx.scale(safeDpr, safeDpr);
+        drawCoverImage(hiResCtx, img, safeW, safeH);
+        photoCanvas = hiRes;
+      }
     } catch {
       usedFallbackPlaceholder = true;
       drawPlaceholderSilhouette(ctx, safeW, safeH);
@@ -246,5 +262,5 @@ export async function samplePortrait({
     }
   }
 
-  return { cells, usedFallbackPlaceholder };
+  return { cells, usedFallbackPlaceholder, photoCanvas };
 }

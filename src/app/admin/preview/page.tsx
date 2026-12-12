@@ -1,12 +1,35 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { EmbeddedPreviewBridge } from "@/components/admin/EmbeddedPreviewBridge";
 import { PortfolioView } from "@/components/portfolio/PortfolioView";
 import { getDraftPortfolioContent } from "@/lib/content/repository";
 import { requireAdminOrRedirect } from "@/lib/supabase/admin";
 
-export default async function AdminDraftPreviewPage() {
+interface AdminDraftPreviewPageProps {
+  searchParams: Promise<{ embedded?: string; selectable?: string }>;
+}
+
+async function AdminPreviewContent({
+  searchParams,
+}: AdminDraftPreviewPageProps) {
+  const params = await searchParams;
   const { supabase } = await requireAdminOrRedirect();
   const { content, theme, animation } = await getDraftPortfolioContent(supabase);
+
+  const isEmbedded = params.embedded === "1";
+  const isSelectable = params.selectable === "1";
+
+  if (isEmbedded) {
+    return (
+      <EmbeddedPreviewBridge
+        initialContent={content}
+        initialTheme={theme}
+        initialAnimation={animation}
+        selectable={isSelectable}
+      />
+    );
+  }
 
   return (
     <div className="relative">
@@ -25,5 +48,21 @@ export default async function AdminDraftPreviewPage() {
 
       <PortfolioView content={content} theme={theme} animation={animation} />
     </div>
+  );
+}
+
+export default function AdminDraftPreviewPage({
+  searchParams,
+}: AdminDraftPreviewPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-dvh items-center justify-center bg-[var(--bg-void)] font-mono text-xs text-[var(--text-muted)]">
+          Loading draft preview...
+        </div>
+      }
+    >
+      <AdminPreviewContent searchParams={searchParams} />
+    </Suspense>
   );
 }

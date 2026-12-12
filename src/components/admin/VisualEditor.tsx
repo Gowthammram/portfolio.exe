@@ -10,14 +10,15 @@ import {
   Smartphone,
   Tablet,
 } from "lucide-react";
+import {
+  LivePreviewFrame,
+  type PreviewViewport,
+} from "@/components/admin/LivePreviewFrame";
 import { SectionEditorPanel } from "@/components/admin/SectionEditors";
-import { PortfolioView } from "@/components/portfolio/PortfolioView";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import type { ThemeSettings } from "@/lib/content/theme";
 import type { AnimationSettings } from "@/types/motion";
 import type { PortfolioContent, SectionKey } from "@/types/portfolio";
-
-type PreviewViewport = "desktop" | "tablet" | "mobile";
 
 interface VisualEditorProps {
   content: PortfolioContent;
@@ -32,12 +33,6 @@ interface VisualEditorProps {
   ) => void;
 }
 
-const viewportWidthMap: Record<PreviewViewport, string> = {
-  desktop: "w-full",
-  tablet: "mx-auto w-full max-w-[768px]",
-  mobile: "mx-auto w-full max-w-[390px]",
-};
-
 /**
  * Mode A: Visual Editor with live interactive website preview, click-to-select
  * sections, inline editing, section visibility toggles, and section reordering.
@@ -51,13 +46,13 @@ export function VisualEditor({
 }: VisualEditorProps) {
   const [selectedSection, setSelectedSection] = useState<SectionKey>("home");
   const [viewport, setViewport] = useState<PreviewViewport>("desktop");
+  const [scrollToSectionNonce, setScrollToSectionNonce] = useState(0);
 
   const sortedSections = [...content.sections].sort((a, b) => a.order - b.order);
 
   const handleSelectSection = (id: SectionKey) => {
     setSelectedSection(id);
-    const previewEl = document.getElementById(`preview-wrapper-${id}`);
-    previewEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setScrollToSectionNonce((n) => n + 1);
   };
 
   const toggleVisibility = (id: SectionKey) => {
@@ -247,19 +242,16 @@ export function VisualEditor({
           </div>
         </div>
 
-        <div className="max-h-[75dvh] overflow-auto bg-[#030506] p-3 sm:max-h-[960px] sm:p-4">
-          <div
-            className={`${viewportWidthMap[viewport]} overflow-hidden rounded-xl border border-white/10 shadow-2xl transition-all duration-200`}
-          >
-            <PortfolioView
-              content={content}
-              theme={theme}
-              animation={animation}
-              selectedSectionId={selectedSection}
-              onSelectSection={setSelectedSection}
-            />
-          </div>
-        </div>
+        <LivePreviewFrame
+          content={content}
+          theme={theme}
+          animation={animation}
+          viewport={viewport}
+          selectable
+          selectedSectionId={selectedSection}
+          scrollToSectionNonce={scrollToSectionNonce}
+          onSelectSection={setSelectedSection}
+        />
       </GlassPanel>
     </div>
   );

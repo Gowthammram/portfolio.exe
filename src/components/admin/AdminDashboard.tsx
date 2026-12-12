@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
   Eye,
@@ -56,6 +56,7 @@ export function AdminDashboard({
   adminEmail,
   initialData,
 }: AdminDashboardProps) {
+  const router = useRouter();
   const [studioMode, setStudioMode] = useState<StudioMode>("visual");
   const [content, setContent] = useState<PortfolioContent>(initialData.content);
   const [theme, setTheme] = useState<ThemeSettings>(initialData.theme);
@@ -134,6 +135,15 @@ export function AdminDashboard({
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleOpenPreview = async () => {
+    if (dirty) {
+      const saved = await handleSaveDraft();
+      if (!saved) return;
+    }
+    router.push("/admin/preview");
+    router.refresh();
   };
 
   const handlePublish = async () => {
@@ -322,13 +332,15 @@ export function AdminDashboard({
             <span>{saving ? "Saving..." : "Save Draft"}</span>
           </button>
 
-          <Link
-            href="/admin/preview"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--accent-secondary)]/40 bg-[var(--accent-secondary)]/10 px-3.5 py-2 text-[var(--accent-secondary)] transition-colors hover:bg-[var(--accent-secondary)]/20"
+          <button
+            type="button"
+            onClick={handleOpenPreview}
+            disabled={saving}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--accent-secondary)]/40 bg-[var(--accent-secondary)]/10 px-3.5 py-2 text-[var(--accent-secondary)] transition-colors hover:bg-[var(--accent-secondary)]/20 disabled:opacity-50"
           >
             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Preview</span>
-          </Link>
+          </button>
 
           <button
             type="button"

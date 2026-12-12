@@ -1,7 +1,7 @@
 "use client";
 
 import { RotateCcw, Sliders } from "lucide-react";
-import { PortfolioView } from "@/components/portfolio/PortfolioView";
+import { LivePreviewFrame } from "@/components/admin/LivePreviewFrame";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import type { ThemeSettings } from "@/lib/content/theme";
 import type { AnimationSettings, ParticleDensity } from "@/types/motion";
@@ -351,15 +351,11 @@ export function AdvancedSettingsPanel({
         <div className="border-b border-white/[0.08] bg-black/40 px-4 py-3 font-mono text-xs text-[var(--accent-secondary)]">
           LIVE STYLE PREVIEW // Updates dynamically as you adjust settings
         </div>
-        <div className="max-h-[75dvh] overflow-auto bg-[#030506] p-3 sm:max-h-[920px] sm:p-4">
-          <div className="overflow-hidden rounded-xl border border-white/10">
-            <PortfolioView
-              content={content}
-              theme={theme}
-              animation={animation}
-            />
-          </div>
-        </div>
+        <LivePreviewFrame
+          content={content}
+          theme={theme}
+          animation={animation}
+        />
       </GlassPanel>
     </div>
   );

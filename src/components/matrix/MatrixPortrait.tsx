@@ -28,8 +28,8 @@ interface TapRipple {
   alpha: number;
 }
 
-const STREAM_DURATION_MS = 1200;
-const ASSEMBLE_DURATION_MS = 2200;
+const STREAM_DURATION_MS = 700;
+const ASSEMBLE_DURATION_MS = 1500;
 
 function hexToRgb(hex: string, fallback: [number, number, number]): [number, number, number] {
   const clean = hex.trim().replace("#", "");
@@ -111,6 +111,7 @@ export function MatrixPortrait({
     let cellSize = width < 360 ? 9 : width < 460 ? 8 : 7;
     let particles: PortraitParticle[] = [];
     let columns: RainColumn[] = [];
+    let photoCanvas: HTMLCanvasElement | null = null;
 
     const buildRainColumns = (w: number, h: number, colStep: number): RainColumn[] => {
       const count = Math.max(12, Math.floor(w / (colStep * 1.9)));
@@ -144,9 +145,11 @@ export function MatrixPortrait({
         width,
         height,
         cellSize,
+        dpr,
       });
 
       if (cancelled) return;
+      photoCanvas = sampled.photoCanvas;
       setUsedPlaceholder(sampled.usedFallbackPlaceholder);
 
       const centerX = width * 0.5;
@@ -188,14 +191,23 @@ export function MatrixPortrait({
       ctx.fillStyle = "#030506";
       ctx.fillRect(0, 0, width, height);
 
+      if (photoCanvas) {
+        ctx.save();
+        ctx.globalAlpha = 0.95;
+        ctx.drawImage(photoCanvas, 0, 0, width, height);
+        ctx.restore();
+      }
+
       const fontSize = Math.max(8, cellSize + 1.5);
       ctx.font = `600 ${fontSize}px var(--font-jetbrains-mono), monospace`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
       for (const p of particles) {
+        if (photoCanvas && p.edge < 0.28) continue;
         const [r, g, b] = p.useSecondaryAccent ? secondaryRgb : primaryRgb;
-        const alpha = Math.min(0.95, 0.18 + p.luminance * 0.8);
+        const baseAlpha = Math.min(0.95, 0.18 + p.luminance * 0.8);
+        const alpha = photoCanvas ? baseAlpha * 0.3 : baseAlpha;
         ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
         ctx.fillText(p.char, p.x, p.y);
       }
@@ -235,20 +247,44 @@ export function MatrixPortrait({
       ctx.fillStyle = `rgba(3, 5, 6, ${fadeAlpha})`;
       ctx.fillRect(0, 0, width, height);
 
+      // Reveal the actual uploaded photograph smoothly during assembly so the person is clearly recognizable
+      const photoRevealProgress = photoCanvas
+        ? Math.max(
+            0,
+            Math.min(
+              1,
+              (elapsed - STREAM_DURATION_MS * 0.65) /
+                (STREAM_DURATION_MS * 0.35 + ASSEMBLE_DURATION_MS)
+            )
+          )
+        : 0;
+      const photoRevealAlpha = photoCanvas
+        ? easeOutCubic(photoRevealProgress) * 0.94
+        : 0;
+
+      if (photoCanvas && photoRevealAlpha > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = photoRevealAlpha;
+        ctx.drawImage(photoCanvas, 0, 0, width, height);
+        ctx.restore();
+      }
+
       const fontSize = Math.max(8, cellSize + 1.5);
       ctx.font = `600 ${fontSize}px var(--font-jetbrains-mono), monospace`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      // 1. Matrix rain streams (vivid early, faint ambient backdrop once assembled)
+      // 1. Matrix rain streams (vivid early, subtle ambient over photo once revealed)
       const rainOpacityScale =
         currentPhase === "streaming"
           ? 0.92
           : currentPhase === "assembling"
           ? Math.max(
-              0.14,
-              0.92 - ((elapsed - STREAM_DURATION_MS) / ASSEMBLE_DURATION_MS) * 0.78
+              photoCanvas ? 0.08 : 0.14,
+              0.92 - ((elapsed - STREAM_DURATION_MS) / ASSEMBLE_DURATION_MS) * 0.82
             )
+          : photoCanvas
+          ? 0.07
           : 0.12;
 
       for (const col of columns) {
@@ -380,10 +416,19 @@ export function MatrixPortrait({
           }
 
           const shimmer = 0.9 + Math.sin(timeSec * 2.2 + p.shimmerOffset) * 0.1;
-          const alpha = Math.min(
+          const baseAlpha = Math.min(
             0.98,
             eased * (0.16 + p.luminance * 0.82) * shimmer
           );
+          // Once the real photo is revealed, keep glyphs subtle on edge contours unless excited by hover/tap
+          const photoOverlayFactor = photoCanvas
+            ? Math.max(
+                p.edge > 0.24 ? 0.24 : 0.06,
+                1 - photoRevealAlpha * 0.95 + pointerBoost * 0.75
+              )
+            : 1;
+          const alpha = Math.min(0.95, baseAlpha * photoOverlayFactor);
+          if (alpha < 0.02) continue;
 
           const useCyan = p.useSecondaryAccent || pointerBoost > 0.25;
           const [r, g, b] = useCyan ? secondaryRgb : primaryRgb;
