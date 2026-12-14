@@ -4,24 +4,22 @@ interface SectionLabelProps {
   accent?: "green" | "cyan";
 }
 
-/** Monospace technical label used to introduce each section consistently. */
+/** Monospace section eyebrow used to introduce each portfolio section. */
 export function SectionLabel({
   index,
   label,
   accent = "green",
 }: SectionLabelProps) {
-  const dotColor =
+  const accentColor =
     accent === "green"
-      ? "bg-[var(--accent-primary)] shadow-[0_0_10px_var(--accent-primary)]"
-      : "bg-[var(--accent-secondary)] shadow-[0_0_10px_var(--accent-secondary)]";
+      ? "text-[var(--accent-primary)]"
+      : "text-[var(--accent-secondary)]";
 
   return (
-    <div className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 font-mono text-xs tracking-wider text-[var(--text-secondary)] uppercase">
-      <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${dotColor}`} />
-      <span>
-        {"// "}
-        {index}. {label}
-      </span>
-    </div>
+    <p className="font-mono text-xs tracking-widest text-[var(--text-muted)] uppercase">
+      <span className={accentColor}>{index}</span>
+      <span className="mx-2 text-white/20">/</span>
+      <span>{label}</span>
+    </p>
   );
 }

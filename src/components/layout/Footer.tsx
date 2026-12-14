@@ -8,7 +8,7 @@ export function Footer() {
         <div className="space-y-1">
           <p className="font-mono text-xs tracking-wider text-[var(--text-primary)]">
             GOWTHAM<span className="text-[var(--accent-primary)]">.EXE</span>{" "}
-            <span className="text-[var(--text-muted)]">{"//"} Gowtham Gowda R</span>
+            <span className="text-[var(--text-muted)]">· Gowtham Gowda R</span>
           </p>
           <p className="text-xs text-[var(--text-muted)]">
             B.E. Artificial Intelligence &amp; Machine Learning — Rajarajeswari College of Engineering (RRCE)

@@ -31,10 +31,13 @@ export async function PUT(request: Request) {
 
   const parsed = portfolioDraftPayloadSchema.safeParse(body);
   if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const fieldPath = issue?.path?.length ? `${issue.path.join(".")}: ` : "";
     return NextResponse.json(
       {
-        error:
-          parsed.error.issues[0]?.message ?? "Validation failed for draft payload.",
+        error: issue
+          ? `${fieldPath}${issue.message}`
+          : "Validation failed for draft payload.",
       },
       { status: 400 }
     );

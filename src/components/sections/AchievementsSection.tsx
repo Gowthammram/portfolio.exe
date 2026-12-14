@@ -20,11 +20,10 @@ export function AchievementsSection({ items }: AchievementsSectionProps) {
         <div className="space-y-3">
           <SectionLabel index="07" label="Achievements" accent="green" />
           <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
-            Certificates, Awards &amp; Milestones
+            Certificates &amp; Awards
           </h2>
           <p className="max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-            Verified certifications, recognitions, and engineering milestones
-            managed from the Admin Dashboard.
+            Verified certifications, recognitions, and milestones.
           </p>
         </div>
       </ScrollReveal>
@@ -45,7 +44,7 @@ export function AchievementsSection({ items }: AchievementsSectionProps) {
                     </span>
                     <div>
                       <span className="font-mono text-[10px] tracking-wider text-[var(--accent-secondary)] uppercase">
-                        {item.category} {"//"} {item.date}
+                        {item.category} · {item.date}
                       </span>
                       <h3 className="mt-1 font-display text-lg font-semibold text-[var(--text-primary)]">
                         {item.title}

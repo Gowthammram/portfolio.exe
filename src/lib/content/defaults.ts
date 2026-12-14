@@ -1,8 +1,7 @@
 import type { PortfolioContent } from "@/types/portfolio";
 
 /**
- * Default baseline content for GOWTHAM.EXE before Supabase CMS connection (M6–M8).
- * Strictly avoids fabricated experience, invented achievements, or fake project statuses.
+ * Default baseline portfolio content used when Supabase isn't connected yet.
  */
 export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
   sections: [
@@ -106,24 +105,24 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
       id: "shareaplate",
       name: "ShareAplate",
       description:
-        "Project placeholder for ShareAplate. Details, technologies, screenshots, repository link, live demo link, and verified status can be updated directly through the Admin Dashboard.",
-      technologies: ["AI / ML", "Editable Stack"],
+        "A food-sharing and surplus redistribution platform focused on connecting donors with communities efficiently.",
+      technologies: ["Python", "Next.js", "AI / ML"],
       imageUrl: null,
       githubUrl: null,
       liveDemoUrl: null,
-      status: "Placeholder // Configurable",
+      status: "In Progress",
       isPlaceholder: true,
     },
     {
       id: "amulya-companion",
       name: "Amulya Companion",
       description:
-        "Project placeholder for Amulya Companion (amulya-companion). Add project summary, technology tags, preview image, GitHub URL, live URL, and current status via the Admin Dashboard.",
-      technologies: ["Software / AI", "Editable Stack"],
+        "An AI-assisted companion application focused on practical guidance, accessibility, and helpful everyday workflows.",
+      technologies: ["Python", "TypeScript", "AI"],
       imageUrl: null,
       githubUrl: null,
       liveDemoUrl: null,
-      status: "Placeholder // Configurable",
+      status: "In Progress",
       isPlaceholder: true,
     },
   ],
@@ -131,11 +130,11 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
     {
       id: "exp-placeholder-1",
       type: "Practical Experience",
-      title: "Student Engineering & Project Exploration",
-      organization: "Independent & Academic Learning (RRCE)",
+      title: "Student Engineering & Project Development",
+      organization: "Rajarajeswari College of Engineering (RRCE)",
       period: "Ongoing",
       description:
-        "Hands-on learning through academic labs, self-directed software projects, and foundational AI/ML experimentation. Internships, hackathons, and technical activities can be added directly from the Admin Dashboard.",
+        "Hands-on coursework, self-directed full-stack web projects, and applied AI/ML experimentation.",
       isPlaceholder: true,
     },
   ],
@@ -144,13 +143,12 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
       id: "edu-rrce",
       degree: "B.E. Artificial Intelligence and Machine Learning",
       institution: "Rajarajeswari College of Engineering (RRCE)",
-      period: "Editable Timeline // Configure in Admin",
+      period: "Undergraduate",
       details:
         "Undergraduate engineering program focused on Artificial Intelligence, Machine Learning, algorithms, data structures, and software engineering fundamentals.",
       highlights: [
         "Artificial Intelligence & Machine Learning Track",
         "Core Computer Science & Programming Foundations",
-        "All coursework, semester dates & scores editable via Admin CMS",
       ],
     },
   ],
@@ -158,11 +156,11 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
     {
       id: "ach-placeholder-1",
       category: "Milestone",
-      title: "Certificates, Awards & Milestones",
-      issuer: "Configurable via Admin Dashboard",
-      date: "Editable",
+      title: "Academic & Technical Milestones",
+      issuer: "RRCE & Independent Study",
+      date: "Ongoing",
       description:
-        "Space reserved for verified certificates, hackathon recognitions, competition awards, and technical milestones as you earn and publish them.",
+        "Building foundational engineering projects across full-stack web development and applied machine learning.",
       credentialUrl: null,
       isPlaceholder: true,
     },
@@ -171,32 +169,32 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
     {
       id: "contact-email",
       platform: "Email",
-      label: "Email Address",
-      value: "Configure email in Admin Dashboard",
+      label: "Email",
+      value: "Contact via email",
       href: null,
       isPlaceholder: true,
     },
     {
       id: "contact-github",
       platform: "GitHub",
-      label: "GitHub Profile",
-      value: "Configure GitHub URL in Admin Dashboard",
+      label: "GitHub",
+      value: "GitHub Profile",
       href: null,
       isPlaceholder: true,
     },
     {
       id: "contact-linkedin",
       platform: "LinkedIn",
-      label: "LinkedIn Profile",
-      value: "Configure LinkedIn URL in Admin Dashboard",
+      label: "LinkedIn",
+      value: "LinkedIn Profile",
       href: null,
       isPlaceholder: true,
     },
     {
       id: "contact-other",
       platform: "Other",
-      label: "Additional Social Profile",
-      value: "Optional profile configurable in Admin Dashboard",
+      label: "Website",
+      value: "Additional Profile",
       href: null,
       isPlaceholder: true,
     },

@@ -78,10 +78,38 @@ export function AdminDashboard({
     | { kind: "publish" }
     | { kind: "discard" }
     | { kind: "reset-settings" }
+    | { kind: "delete-about"; id: string; title: string }
     | { kind: "delete-project"; id: string; name: string }
     | { kind: "delete-experience"; id: string; title: string }
+    | { kind: "delete-education"; id: string; title: string }
     | { kind: "delete-achievement"; id: string; title: string }
+    | { kind: "delete-contact"; id: string; title: string }
   >(null);
+
+  const showBanner = (type: "success" | "error", text: string) => {
+    setStatusBanner({ type, text });
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const readJsonResponse = async <T,>(response: Response): Promise<T> => {
+    if (
+      response.redirected ||
+      response.headers.get("content-type")?.includes("text/html")
+    ) {
+      return {
+        error: "Admin session expired or redirected. Please refresh and sign in again.",
+      } as T;
+    }
+    const raw = await response.text();
+    if (!raw) return {} as T;
+    try {
+      return JSON.parse(raw) as T;
+    } catch {
+      return {} as T;
+    }
+  };
 
   const updateContent = (updater: (prev: PortfolioContent) => PortfolioContent) => {
     setContent(updater);
@@ -112,25 +140,24 @@ export function AdminDashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content, theme, animation }),
       });
-      const data = (await response.json()) as { error?: string; ok?: boolean };
+      const data = await readJsonResponse<{ error?: string; ok?: boolean }>(
+        response
+      );
       if (!response.ok || !data.ok) {
-        setStatusBanner({
-          type: "error",
-          text: data.error ?? "Failed to save draft.",
-        });
+        showBanner(
+          "error",
+          data.error ?? `Failed to save draft (HTTP ${response.status}).`
+        );
         return false;
       }
       setDirty(false);
-      setStatusBanner({
-        type: "success",
-        text: "Draft saved safely. Public visitors will not see changes until you click Publish.",
-      });
+      showBanner(
+        "success",
+        "Draft saved safely. Public visitors will not see changes until you click Publish."
+      );
       return true;
     } catch {
-      setStatusBanner({
-        type: "error",
-        text: "Network error while saving draft.",
-      });
+      showBanner("error", "Network error while saving draft.");
       return false;
     } finally {
       setSaving(false);
@@ -150,30 +177,33 @@ export function AdminDashboard({
     setPublishing(true);
     setStatusBanner(null);
     try {
-      if (dirty) {
+      if (dirty || initialData.source === "local-fallback") {
         const saved = await handleSaveDraft();
         if (!saved) return;
       }
 
       const response = await fetch("/api/admin/publish", { method: "POST" });
-      const data = (await response.json()) as { error?: string; ok?: boolean };
+      const data = await readJsonResponse<{ error?: string; ok?: boolean }>(
+        response
+      );
       if (!response.ok || !data.ok) {
-        setStatusBanner({
-          type: "error",
-          text: data.error ?? "Failed to publish changes.",
-        });
+        showBanner(
+          "error",
+          data.error ?? `Failed to publish changes (HTTP ${response.status}).`
+        );
         return;
       }
 
-      setStatusBanner({
-        type: "success",
-        text: "Published successfully! Your public portfolio is now live with your latest updates.",
-      });
-    } catch {
-      setStatusBanner({
-        type: "error",
-        text: "Network error while publishing.",
-      });
+      showBanner(
+        "success",
+        "Published successfully! Your public portfolio is now live with your latest updates."
+      );
+    } catch (err) {
+      const message =
+        err instanceof Error && err.message
+          ? `Publishing error: ${err.message}`
+          : "Network error while publishing.";
+      showBanner("error", message);
     } finally {
       setPublishing(false);
       setConfirmAction(null);
@@ -185,31 +215,28 @@ export function AdminDashboard({
     setStatusBanner(null);
     try {
       const response = await fetch("/api/admin/discard", { method: "POST" });
-      const data = (await response.json()) as {
+      const data = await readJsonResponse<{
         error?: string;
         ok?: boolean;
         data?: LoadedPortfolioPayload;
-      };
+      }>(response);
       if (!response.ok || !data.ok || !data.data) {
-        setStatusBanner({
-          type: "error",
-          text: data.error ?? "Failed to discard draft.",
-        });
+        showBanner(
+          "error",
+          data.error ?? `Failed to discard draft (HTTP ${response.status}).`
+        );
         return;
       }
       setContent(data.data.content);
       setTheme(data.data.theme);
       setAnimation(data.data.animation);
       setDirty(false);
-      setStatusBanner({
-        type: "success",
-        text: "Draft reverted to currently published content and settings.",
-      });
+      showBanner(
+        "success",
+        "Draft reverted to currently published content and settings."
+      );
     } catch {
-      setStatusBanner({
-        type: "error",
-        text: "Network error while discarding draft.",
-      });
+      showBanner("error", "Network error while discarding draft.");
     } finally {
       setDiscarding(false);
       setConfirmAction(null);
@@ -226,10 +253,16 @@ export function AdminDashboard({
       setTheme(DEFAULT_THEME_SETTINGS);
       setAnimation(DEFAULT_ANIMATION_SETTINGS);
       setDirty(true);
-      setStatusBanner({
-        type: "success",
-        text: "Theme and animation settings reset to defaults in draft. Save or Publish to keep.",
-      });
+      showBanner(
+        "success",
+        "Theme and animation settings reset to defaults in draft. Save or Publish to keep."
+      );
+      setConfirmAction(null);
+    } else if (confirmAction.kind === "delete-about") {
+      updateContent((prev) => ({
+        ...prev,
+        about: prev.about.filter((b) => b.id !== confirmAction.id),
+      }));
       setConfirmAction(null);
     } else if (confirmAction.kind === "delete-project") {
       updateContent((prev) => ({
@@ -243,10 +276,22 @@ export function AdminDashboard({
         experience: prev.experience.filter((e) => e.id !== confirmAction.id),
       }));
       setConfirmAction(null);
+    } else if (confirmAction.kind === "delete-education") {
+      updateContent((prev) => ({
+        ...prev,
+        education: prev.education.filter((ed) => ed.id !== confirmAction.id),
+      }));
+      setConfirmAction(null);
     } else if (confirmAction.kind === "delete-achievement") {
       updateContent((prev) => ({
         ...prev,
         achievements: prev.achievements.filter((a) => a.id !== confirmAction.id),
+      }));
+      setConfirmAction(null);
+    } else if (confirmAction.kind === "delete-contact") {
+      updateContent((prev) => ({
+        ...prev,
+        contacts: prev.contacts.filter((c) => c.id !== confirmAction.id),
       }));
       setConfirmAction(null);
     }
@@ -458,8 +503,11 @@ export function AdminDashboard({
             : `Remove "${
                 confirmAction?.kind === "delete-project"
                   ? confirmAction.name
-                  : confirmAction?.kind === "delete-experience" ||
-                    confirmAction?.kind === "delete-achievement"
+                  : confirmAction?.kind === "delete-about" ||
+                    confirmAction?.kind === "delete-experience" ||
+                    confirmAction?.kind === "delete-education" ||
+                    confirmAction?.kind === "delete-achievement" ||
+                    confirmAction?.kind === "delete-contact"
                   ? confirmAction.title
                   : ""
               }" from the draft?`

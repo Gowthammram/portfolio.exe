@@ -20,7 +20,7 @@ function glyphForLuminance(luminance: number): string {
   return DENSITY_GLYPHS[index] ?? "0";
 }
 
-function loadImage(src: string): Promise<HTMLImageElement> {
+function loadImageAttempt(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
@@ -30,6 +30,33 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     img.onerror = () => reject(new Error(`Failed to load portrait image: ${src}`));
     img.src = src;
   });
+}
+
+function withCorsCacheBuster(src: string): string | null {
+  if (!/^https?:\/\//i.test(src)) return null;
+  try {
+    const url = new URL(src);
+    url.searchParams.set("_cors", "1");
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Loads an image with CORS enabled for pixel sampling, retrying once with a
+ * cache-busting query param in case an earlier <img> cached a non-CORS response.
+ */
+async function loadImage(src: string): Promise<HTMLImageElement> {
+  try {
+    return await loadImageAttempt(src);
+  } catch {
+    const busted = withCorsCacheBuster(src);
+    if (busted) {
+      return await loadImageAttempt(busted);
+    }
+    throw new Error(`Failed to load portrait image: ${src}`);
+  }
 }
 
 /**
@@ -122,7 +149,7 @@ function drawPlaceholderSilhouette(
   ctx.fillStyle = "rgba(220, 220, 220, 0.72)";
   ctx.font = `600 ${Math.max(10, Math.round(minDim * 0.042))}px monospace`;
   ctx.textAlign = "center";
-  ctx.fillText("UPLOAD PHOTO // ADMIN", cx, height * 0.9);
+  ctx.fillText("PORTRAIT", cx, height * 0.9);
 }
 
 /**

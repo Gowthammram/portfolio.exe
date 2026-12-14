@@ -120,16 +120,8 @@ export function Navbar({
           })}
         </div>
 
-        {/* Status badge + mobile/tablet toggle */}
-        <div className="flex items-center gap-3">
-          <div className="hidden items-center gap-2 rounded-full border border-[var(--accent-primary)]/25 bg-[var(--accent-primary)]/[0.06] px-3 py-1 font-mono text-[11px] text-[var(--accent-primary)] sm:inline-flex">
-            <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)] shadow-[0_0_8px_var(--accent-primary)]"
-            />
-            <span>SYS // ONLINE</span>
-          </div>
-
+        {/* Mobile/tablet menu toggle */}
+        <div className="flex items-center lg:hidden">
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}

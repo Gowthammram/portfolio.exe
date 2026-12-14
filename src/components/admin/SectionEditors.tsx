@@ -3,11 +3,14 @@
 import { Plus, Trash2 } from "lucide-react";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import type {
+  AboutBlock,
   AchievementItem,
+  EducationItem,
   ExperienceItem,
   PortfolioContent,
   ProjectItem,
   SectionKey,
+  SocialLinkItem,
 } from "@/types/portfolio";
 
 export const adminInputClass =
@@ -22,9 +25,12 @@ interface SectionEditorPanelProps {
   onUpdate: (updater: (prev: PortfolioContent) => PortfolioContent) => void;
   onRequestDelete: (
     target:
+      | { kind: "delete-about"; id: string; title: string }
       | { kind: "delete-project"; id: string; name: string }
       | { kind: "delete-experience"; id: string; title: string }
+      | { kind: "delete-education"; id: string; title: string }
       | { kind: "delete-achievement"; id: string; title: string }
+      | { kind: "delete-contact"; id: string; title: string }
   ) => void;
 }
 
@@ -37,6 +43,48 @@ export function SectionEditorPanel({
   onUpdate,
   onRequestDelete,
 }: SectionEditorPanelProps) {
+  const addAboutBlock = () => {
+    const newBlock: AboutBlock = {
+      id: `about-${Date.now()}`,
+      title: "New Topic",
+      content: "Add your own sentences or details here.",
+    };
+    onUpdate((prev) => ({
+      ...prev,
+      about: [...prev.about, newBlock],
+    }));
+  };
+
+  const addEducation = () => {
+    const newEdu: EducationItem = {
+      id: `edu-${Date.now()}`,
+      degree: "New Degree or Coursework",
+      institution: "Institution Name",
+      period: "2026",
+      details: "Summary of coursework or academic focus.",
+      highlights: ["Key highlight or achievement"],
+    };
+    onUpdate((prev) => ({
+      ...prev,
+      education: [...prev.education, newEdu],
+    }));
+  };
+
+  const addContact = () => {
+    const newContact: SocialLinkItem = {
+      id: `contact-${Date.now()}`,
+      platform: "Other",
+      label: "New Channel",
+      value: "Handle or URL",
+      href: null,
+      isPlaceholder: false,
+    };
+    onUpdate((prev) => ({
+      ...prev,
+      contacts: [...prev.contacts, newContact],
+    }));
+  };
+
   const addProject = () => {
     const newProject: ProjectItem = {
       id: `project-${Date.now()}`,
@@ -184,41 +232,75 @@ export function SectionEditorPanel({
 
   if (sectionId === "about") {
     return (
-      <div className="grid gap-4 md:grid-cols-2">
-        {content.about.map((block, idx) => (
-          <div
-            key={block.id}
-            className="space-y-2.5 rounded-xl border border-white/10 bg-black/25 p-4"
+      <div className="space-y-4">
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={addAboutBlock}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--accent-primary)]/50 bg-[var(--accent-primary)]/15 px-3.5 py-2 font-mono text-xs text-[var(--accent-primary)] hover:bg-[var(--accent-primary)]/25"
           >
-            <label className={adminLabelClass}>Card Title</label>
-            <input
-              className={adminInputClass}
-              value={block.title}
-              onChange={(e) =>
-                onUpdate((prev) => ({
-                  ...prev,
-                  about: prev.about.map((b, i) =>
-                    i === idx ? { ...b, title: e.target.value } : b
-                  ),
-                }))
-              }
-            />
-            <label className={adminLabelClass}>Content</label>
-            <textarea
-              rows={3}
-              className={adminInputClass}
-              value={block.content}
-              onChange={(e) =>
-                onUpdate((prev) => ({
-                  ...prev,
-                  about: prev.about.map((b, i) =>
-                    i === idx ? { ...b, content: e.target.value } : b
-                  ),
-                }))
-              }
-            />
-          </div>
-        ))}
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Add Card</span>
+          </button>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          {content.about.map((block, idx) => (
+            <div
+              key={block.id}
+              className="space-y-2.5 rounded-xl border border-white/10 bg-black/25 p-4"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs text-[var(--accent-secondary)]">
+                  CARD #{idx + 1}
+                </span>
+                {content.about.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onRequestDelete({
+                        kind: "delete-about",
+                        id: block.id,
+                        title: block.title,
+                      })
+                    }
+                    className="inline-flex items-center gap-1 font-mono text-xs text-rose-300 hover:underline"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Delete</span>
+                  </button>
+                )}
+              </div>
+              <label className={adminLabelClass}>Card Title</label>
+              <input
+                className={adminInputClass}
+                value={block.title}
+                onChange={(e) =>
+                  onUpdate((prev) => ({
+                    ...prev,
+                    about: prev.about.map((b, i) =>
+                      i === idx ? { ...b, title: e.target.value } : b
+                    ),
+                  }))
+                }
+              />
+              <label className={adminLabelClass}>Content</label>
+              <textarea
+                rows={3}
+                className={adminInputClass}
+                value={block.content}
+                onChange={(e) =>
+                  onUpdate((prev) => ({
+                    ...prev,
+                    about: prev.about.map((b, i) =>
+                      i === idx ? { ...b, content: e.target.value } : b
+                    ),
+                  }))
+                }
+              />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -594,11 +676,41 @@ export function SectionEditorPanel({
   if (sectionId === "education") {
     return (
       <div className="space-y-4">
-        {content.education.map((edu) => (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={addEducation}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--accent-primary)]/50 bg-[var(--accent-primary)]/15 px-3.5 py-2 font-mono text-xs text-[var(--accent-primary)] hover:bg-[var(--accent-primary)]/25"
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Add Education</span>
+          </button>
+        </div>
+
+        {content.education.map((edu, idx) => (
           <div
             key={edu.id}
             className="space-y-3 rounded-xl border border-white/10 bg-black/25 p-4"
           >
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-xs text-[var(--accent-secondary)]">
+                EDUCATION #{idx + 1}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  onRequestDelete({
+                    kind: "delete-education",
+                    id: edu.id,
+                    title: edu.degree,
+                  })
+                }
+                className="inline-flex items-center gap-1 font-mono text-xs text-rose-300 hover:underline"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Delete</span>
+              </button>
+            </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className={adminLabelClass}>Degree</label>
@@ -850,17 +962,71 @@ export function SectionEditorPanel({
 
   // Contact section
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      {content.contacts.map((contact) => (
-        <div
-          key={contact.id}
-          className="space-y-3 rounded-xl border border-white/10 bg-black/25 p-4"
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={addContact}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--accent-primary)]/50 bg-[var(--accent-primary)]/15 px-3.5 py-2 font-mono text-xs text-[var(--accent-primary)] hover:bg-[var(--accent-primary)]/25"
         >
-          <p className="font-mono text-xs text-[var(--accent-secondary)]">
-            {contact.platform}
-          </p>
-          <div>
-            <label className={adminLabelClass}>Display Label</label>
+          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Add Channel</span>
+        </button>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        {content.contacts.map((contact) => (
+          <div
+            key={contact.id}
+            className="space-y-3 rounded-xl border border-white/10 bg-black/25 p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-mono text-xs text-[var(--accent-secondary)]">
+                {contact.platform}
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  onRequestDelete({
+                    kind: "delete-contact",
+                    id: contact.id,
+                    title: contact.label,
+                  })
+                }
+                className="inline-flex items-center gap-1 font-mono text-xs text-rose-300 hover:underline"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Delete</span>
+              </button>
+            </div>
+            <div>
+              <label className={adminLabelClass}>Platform</label>
+              <select
+                className={adminInputClass}
+                value={contact.platform}
+                onChange={(e) =>
+                  onUpdate((prev) => ({
+                    ...prev,
+                    contacts: prev.contacts.map((c) =>
+                      c.id === contact.id
+                        ? {
+                            ...c,
+                            platform: e.target.value as SocialLinkItem["platform"],
+                          }
+                        : c
+                    ),
+                  }))
+                }
+              >
+                <option value="Email">Email</option>
+                <option value="GitHub">GitHub</option>
+                <option value="LinkedIn">LinkedIn</option>
+                <option value="Website">Website</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label className={adminLabelClass}>Display Label</label>
             <input
               className={adminInputClass}
               value={contact.label}
@@ -920,7 +1086,8 @@ export function SectionEditorPanel({
             />
           </div>
         </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }

@@ -1,8 +1,6 @@
 "use client";
 
 import { ArrowRight, Mail } from "lucide-react";
-import { motion } from "motion/react";
-import { useAnimationSettings } from "@/components/effects/AnimationProvider";
 import { ParallaxLayer } from "@/components/effects/ParallaxLayer";
 import { MatrixPortrait } from "@/components/matrix/MatrixPortrait";
 import { ActionButton } from "@/components/ui/ActionButton";
@@ -15,12 +13,10 @@ interface HeroSectionProps {
   profile?: ProfileData;
 }
 
-/** Primary hero section introducing Gowtham Gowda R with floating elements, parallax, and Matrix portrait. */
+/** Primary hero section introducing Gowtham Gowda R and the interactive Matrix portrait. */
 export function HeroSection({
   profile = DEFAULT_PORTFOLIO_CONTENT.profile,
 }: HeroSectionProps) {
-  const { settings, shouldAnimate } = useAnimationSettings();
-  const floatEnabled = shouldAnimate && settings.features.floatingElements;
   const nameParts = profile.fullName.split(" ");
   const firstName = nameParts[0] ?? profile.fullName;
   const restName = nameParts.slice(1).join(" ");
@@ -43,7 +39,7 @@ export function HeroSection({
       <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 sm:gap-10 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
         {/* Identity & Introduction */}
         <div className="min-w-0 space-y-6 sm:space-y-7 lg:col-span-7">
-          <SectionLabel index="01" label="System Identity" accent="green" />
+          <SectionLabel index="01" label="Profile" accent="green" />
 
           <div className="space-y-4">
             <p className="font-mono text-xs tracking-widest text-[var(--accent-secondary)] uppercase sm:text-sm">
@@ -106,47 +102,26 @@ export function HeroSection({
             </div>
             <div className="col-span-2 sm:col-span-1">
               <p className="font-mono text-[11px] tracking-wider text-[var(--text-muted)] uppercase">
-                Interface
+                Focus
               </p>
               <p className="mt-1 font-mono text-xs text-[var(--accent-primary)]">
-                GOWTHAM.EXE
+                AI &amp; Software
               </p>
             </div>
           </div>
         </div>
 
-        {/* Interactive Matrix Portrait Engine with Subtle Parallax & Floating Badge */}
+        {/* Interactive Matrix Portrait */}
         <div className="relative min-w-0 lg:col-span-5">
           <ParallaxLayer offsetY={-18}>
             <div className="relative mx-auto w-full max-w-[360px] sm:max-w-[420px] lg:max-w-none">
-              <motion.div
-                animate={
-                  floatEnabled
-                    ? { y: [0, -6 * settings.intensity, 0] }
-                    : undefined
-                }
-                transition={
-                  floatEnabled
-                    ? {
-                        duration: 4.8 / settings.speed,
-                        repeat: Number.POSITIVE_INFINITY,
-                        ease: "easeInOut",
-                      }
-                    : undefined
-                }
-                className="pointer-events-none absolute -top-3 right-5 z-20 hidden rounded-full border border-[var(--accent-secondary)]/35 bg-[var(--bg-charcoal)]/90 px-3 py-1 font-mono text-[10px] tracking-wider text-[var(--accent-secondary)] shadow-[0_0_20px_rgba(0,229,255,0.16)] backdrop-blur-md sm:inline-flex"
-              >
-                NEURAL_CANVAS // 60FPS
-              </motion.div>
-
               <GlassPanel
                 accent="green"
-                cornerMarks
                 className="overflow-hidden p-4 sm:p-5"
               >
                 <MatrixPortrait
                   imageUrl={profile.portraitImageUrl}
-                  alt={`Matrix digital character portrait of ${profile.fullName}`}
+                  alt={`Portrait of ${profile.fullName}`}
                 />
               </GlassPanel>
             </div>

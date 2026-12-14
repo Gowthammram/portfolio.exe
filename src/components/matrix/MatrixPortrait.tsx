@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Cpu, Eye, RotateCcw, Sparkles } from "lucide-react";
+import { Cpu, EyeOff, RotateCcw, Sparkles } from "lucide-react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import {
   pickRandomStreamGlyph,
@@ -30,6 +30,7 @@ interface TapRipple {
 
 const STREAM_DURATION_MS = 900;
 const ASSEMBLE_DURATION_MS = 1800;
+const REQUIRED_REVEAL_TAPS = 3;
 
 function hexToRgb(hex: string, fallback: [number, number, number]): [number, number, number] {
   const clean = hex.trim().replace("#", "");
@@ -64,12 +65,11 @@ export function MatrixPortrait({
   const [erroredUrl, setErroredUrl] = useState<string | null>(null);
   const [canvasUnavailable, setCanvasUnavailable] = useState(false);
   const [replayNonce, setReplayNonce] = useState(0);
-  const [isHovering, setIsHovering] = useState(false);
-  const [isPinnedReveal, setIsPinnedReveal] = useState(false);
+  const [tapCount, setTapCount] = useState(0);
 
   const photoError = Boolean(imageUrl) && erroredUrl === imageUrl;
   const hasPhoto = Boolean(imageUrl) && !photoError;
-  const revealPhoto = hasPhoto && (isHovering || isPinnedReveal);
+  const revealPhoto = hasPhoto && tapCount >= REQUIRED_REVEAL_TAPS;
 
   const pointerRef = useRef<{
     x: number;
@@ -87,7 +87,7 @@ export function MatrixPortrait({
   }, [revealPhoto]);
 
   const handleReplay = useCallback(() => {
-    setIsPinnedReveal(false);
+    setTapCount(0);
     setReplayNonce((n) => n + 1);
   }, []);
 
@@ -162,7 +162,7 @@ export function MatrixPortrait({
       });
 
       if (cancelled) return;
-      setUsedPlaceholder(!imageUrl || (sampled.usedFallbackPlaceholder && photoError));
+      setUsedPlaceholder(!imageUrl || sampled.usedFallbackPlaceholder);
 
       const centerX = width * 0.5;
       const centerY = height * 0.48;
@@ -473,20 +473,20 @@ export function MatrixPortrait({
   };
 
   const phaseLabelMap: Record<PortraitPhase, string> = {
-    initializing: "INIT",
-    streaming: "STREAMING",
-    assembling: "ASSEMBLING",
-    locked: "INTERACTIVE",
-    reduced: "REDUCED_MOTION",
+    initializing: "Loading",
+    streaming: "Matrix",
+    assembling: "Rendering",
+    locked: "Interactive",
+    reduced: "Static",
   };
 
   return (
     <div className={`flex flex-col ${className}`}>
-      {/* Top Telemetry Bar */}
+      {/* Top Bar */}
       <div className="mb-3 flex items-center justify-between border-b border-white/[0.07] pb-3 font-mono text-[11px] text-[var(--text-muted)]">
         <span className="inline-flex items-center gap-2 text-[var(--accent-primary)]">
           <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>MATRIX_PORTRAIT.CANVAS</span>
+          <span>Portrait</span>
         </span>
         <span className="inline-flex items-center gap-1.5 text-[var(--accent-secondary)]">
           <Sparkles className="h-3 w-3" aria-hidden="true" />
@@ -537,17 +537,8 @@ export function MatrixPortrait({
             role="img"
             aria-label={alt}
             style={{ touchAction: "pan-y" }}
-            onPointerEnter={(e) => {
-              if (e.pointerType === "mouse" && hasPhoto) {
-                setIsHovering(true);
-              }
-            }}
             onPointerMove={(e) => {
-              const isTouch = e.pointerType === "touch";
-              updatePointer(e.clientX, e.clientY, isTouch);
-              if (!isTouch && hasPhoto) {
-                setIsHovering(true);
-              }
+              updatePointer(e.clientX, e.clientY, e.pointerType === "touch");
             }}
             onPointerDown={(e) => {
               const isTouch = e.pointerType === "touch";
@@ -571,7 +562,9 @@ export function MatrixPortrait({
                   e.clientY - startPos.y
                 );
                 if (moveDist < 12) {
-                  setIsPinnedReveal((prev) => !prev);
+                  setTapCount((prev) =>
+                    prev >= REQUIRED_REVEAL_TAPS ? 0 : prev + 1
+                  );
                 }
               }
             }}
@@ -582,7 +575,6 @@ export function MatrixPortrait({
             onPointerLeave={() => {
               pointerRef.current.active = false;
               pointerDownPosRef.current = null;
-              setIsHovering(false);
             }}
             className="relative z-10 block h-full w-full cursor-pointer select-none"
           />
@@ -591,10 +583,12 @@ export function MatrixPortrait({
         {/* Subtle Source Mode Badge */}
         <div className="pointer-events-none absolute top-3 left-3 z-20 rounded-md border border-white/10 bg-black/65 px-2.5 py-1 font-mono text-[10px] tracking-wider text-[var(--text-secondary)] backdrop-blur-sm">
           {usedPlaceholder
-            ? "SRC // PLACEHOLDER"
+            ? "Placeholder"
             : revealPhoto
-            ? "SRC // PHOTO_FEED"
-            : "SRC // MATRIX_CODE"}
+            ? "Photo"
+            : tapCount > 0
+            ? `Tap ${tapCount}/${REQUIRED_REVEAL_TAPS}`
+            : "Matrix"}
         </div>
       </div>
 
@@ -603,26 +597,24 @@ export function MatrixPortrait({
         <span className="truncate">
           {hasPhoto
             ? revealPhoto
-              ? "Photo revealed — tap or move away for Matrix"
-              : "Hover or tap portrait to reveal photo"
+              ? "Unlocked — tap portrait to return to Matrix"
+              : tapCount > 0
+              ? `Keep tapping (${tapCount}/${REQUIRED_REVEAL_TAPS}) to reveal photo`
+              : "Tap portrait 3 times to reveal photo"
             : prefersReducedMotion
             ? "Static matrix mode (reduced motion)"
             : "Hover or tap canvas to ripple matrix"}
         </span>
 
         <div className="flex shrink-0 items-center gap-1.5">
-          {hasPhoto && (
+          {revealPhoto && (
             <button
               type="button"
-              onClick={() => setIsPinnedReveal((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] transition-colors ${
-                revealPhoto
-                  ? "border-[var(--accent-secondary)]/60 bg-[var(--accent-secondary)]/15 text-[var(--accent-secondary)]"
-                  : "border-white/10 bg-white/[0.03] text-[var(--text-secondary)] hover:border-[var(--accent-secondary)]/50 hover:text-[var(--accent-secondary)]"
-              }`}
+              onClick={() => setTapCount(0)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent-secondary)]/60 bg-[var(--accent-secondary)]/15 px-2.5 py-1 text-[11px] text-[var(--accent-secondary)] transition-colors hover:bg-[var(--accent-secondary)]/25"
             >
-              <Eye className="h-3 w-3" aria-hidden="true" />
-              <span>{revealPhoto ? "Matrix" : "Reveal"}</span>
+              <EyeOff className="h-3 w-3" aria-hidden="true" />
+              <span>Hide</span>
             </button>
           )}
 

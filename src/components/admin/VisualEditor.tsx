@@ -27,9 +27,12 @@ interface VisualEditorProps {
   onUpdate: (updater: (prev: PortfolioContent) => PortfolioContent) => void;
   onRequestDelete: (
     target:
+      | { kind: "delete-about"; id: string; title: string }
       | { kind: "delete-project"; id: string; name: string }
       | { kind: "delete-experience"; id: string; title: string }
+      | { kind: "delete-education"; id: string; title: string }
       | { kind: "delete-achievement"; id: string; title: string }
+      | { kind: "delete-contact"; id: string; title: string }
   ) => void;
 }
 

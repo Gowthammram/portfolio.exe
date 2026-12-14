@@ -261,11 +261,11 @@ export async function getDraftPortfolioContent(
 }
 
 /**
- * Persists validated draft changes to PostgreSQL `stage = 'draft'` rows only.
- * Public visitors continue seeing `stage = 'published'` until Publish is executed.
+ * Persists validated portfolio content to the specified stage (`'draft'` or `'published'`).
  */
-export async function saveDraftPortfolioContent(
+async function savePortfolioContentByStage(
   supabase: SupabaseClient,
+  stage: Stage,
   payload: {
     content: PortfolioContent;
     theme?: ThemeSettings;
@@ -277,7 +277,7 @@ export async function saveDraftPortfolioContent(
   const { error: profileErr } = await supabase.from("profiles").upsert(
     {
       id: "primary",
-      stage: "draft",
+      stage,
       full_name: content.profile.fullName,
       brand_name: content.profile.brandName,
       headline: content.profile.headline,
@@ -291,7 +291,7 @@ export async function saveDraftPortfolioContent(
   );
   if (profileErr) throw new Error(profileErr.message);
 
-  // Replace ordered collection tables in draft stage cleanly
+  // Replace ordered collection tables in the target stage cleanly
   const replaceStageRows = async (
     table: string,
     rows: Record<string, unknown>[]
@@ -299,7 +299,7 @@ export async function saveDraftPortfolioContent(
     const { error: delErr } = await supabase
       .from(table)
       .delete()
-      .eq("stage", "draft");
+      .eq("stage", stage);
     if (delErr) throw new Error(delErr.message);
     if (rows.length > 0) {
       const { error: insErr } = await supabase.from(table).insert(rows);
@@ -311,7 +311,7 @@ export async function saveDraftPortfolioContent(
     "skills",
     content.skills.map((s, idx) => ({
       id: s.id,
-      stage: "draft",
+      stage,
       category: s.category,
       summary: s.summary,
       items: s.skills,
@@ -323,7 +323,7 @@ export async function saveDraftPortfolioContent(
     "projects",
     content.projects.map((p, idx) => ({
       id: p.id,
-      stage: "draft",
+      stage,
       name: p.name,
       description: p.description,
       technologies: p.technologies,
@@ -340,7 +340,7 @@ export async function saveDraftPortfolioContent(
     "experience",
     content.experience.map((e, idx) => ({
       id: e.id,
-      stage: "draft",
+      stage,
       type: e.type,
       title: e.title,
       organization: e.organization,
@@ -355,7 +355,7 @@ export async function saveDraftPortfolioContent(
     "education",
     content.education.map((ed, idx) => ({
       id: ed.id,
-      stage: "draft",
+      stage,
       degree: ed.degree,
       institution: ed.institution,
       period: ed.period,
@@ -369,7 +369,7 @@ export async function saveDraftPortfolioContent(
     "achievements",
     content.achievements.map((a, idx) => ({
       id: a.id,
-      stage: "draft",
+      stage,
       category: a.category,
       title: a.title,
       issuer: a.issuer,
@@ -385,7 +385,7 @@ export async function saveDraftPortfolioContent(
     "social_links",
     content.contacts.map((c, idx) => ({
       id: c.id,
-      stage: "draft",
+      stage,
       platform: c.platform,
       label: c.label,
       value: c.value,
@@ -400,7 +400,7 @@ export async function saveDraftPortfolioContent(
     .upsert(
       {
         id: "default",
-        stage: "draft",
+        stage,
         sections: content.sections,
         theme_config: theme ?? DEFAULT_THEME_SETTINGS,
         animation_config: animation ?? DEFAULT_ANIMATION_SETTINGS,
@@ -408,6 +408,59 @@ export async function saveDraftPortfolioContent(
       { onConflict: "id,stage" }
     );
   if (settingsErr) throw new Error(settingsErr.message);
+}
+
+/**
+ * Persists validated draft changes to PostgreSQL `stage = 'draft'` rows only.
+ * Public visitors continue seeing `stage = 'published'` until Publish is executed.
+ */
+export async function saveDraftPortfolioContent(
+  supabase: SupabaseClient,
+  payload: {
+    content: PortfolioContent;
+    theme?: ThemeSettings;
+    animation?: AnimationSettings;
+  }
+): Promise<void> {
+  await savePortfolioContentByStage(supabase, "draft", payload);
+}
+
+/**
+ * Fallback publish helper using RLS-authorized admin queries when the
+ * `publish_draft_to_live` SQL RPC is missing or unavailable.
+ */
+export async function publishDraftToLive(
+  supabase: SupabaseClient,
+  userId: string
+): Promise<void> {
+  const draft = await loadPortfolioByStage(supabase, "draft");
+  if (!draft) {
+    throw new Error("No draft content found to publish. Save your draft first.");
+  }
+
+  await savePortfolioContentByStage(supabase, "published", {
+    content: draft.content,
+    theme: draft.theme,
+    animation: draft.animation,
+  });
+
+  const { data: existingRev } = await supabase
+    .from("published_content")
+    .select("version")
+    .eq("stage", "published")
+    .maybeSingle();
+
+  const nextVersion = (existingRev?.version ?? 0) + 1;
+  const { error: revErr } = await supabase.from("published_content").upsert(
+    {
+      stage: "published",
+      version: nextVersion,
+      published_at: new Date().toISOString(),
+      updated_by: userId,
+    },
+    { onConflict: "stage" }
+  );
+  if (revErr) throw new Error(revErr.message);
 }
 
 /**

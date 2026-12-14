@@ -23,12 +23,11 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
         <div className="space-y-3">
           <SectionLabel index="04" label="Projects" accent="cyan" />
           <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
-            Featured &amp; Upcoming Work
+            Projects
           </h2>
           <p className="max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-            Projects exploring Artificial Intelligence, Machine Learning, and
-            full-stack software development. All entries, links, and media are
-            configurable through the Admin Dashboard.
+            Software engineering, Artificial Intelligence, and Machine Learning
+            projects.
           </p>
         </div>
       </ScrollReveal>
@@ -58,7 +57,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                         <Layers className="h-5 w-5" aria-hidden="true" />
                       </span>
                       <p className="font-mono text-[11px] tracking-wider text-[var(--text-muted)] uppercase">
-                        Project Preview Image // Upload in Admin
+                        No Preview Image
                       </p>
                     </div>
                   )}
@@ -104,7 +103,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                     ) : (
                       <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-1.5 text-[var(--text-muted)]">
                         <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Repo Link Pending</span>
+                        <span>Repository Pending</span>
                       </span>
                     )}
 
@@ -121,7 +120,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                     ) : (
                       <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-1.5 text-[var(--text-muted)]">
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Demo Pending</span>
+                        <span>No Live Demo</span>
                       </span>
                     )}
                   </div>

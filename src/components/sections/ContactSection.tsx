@@ -81,12 +81,11 @@ export function ContactSection({ contacts }: ContactSectionProps) {
           <div className="space-y-3">
             <SectionLabel index="08" label="Contact" accent="green" />
             <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
-              Connect &amp; Channels
+              Contact
             </h2>
             <p className="max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-              Reach out for collaborations, learning opportunities, or software
-              and AI/ML discussions. All channels are configurable in the Admin
-              Dashboard.
+              Reach out for collaborations, internships, or software and AI/ML
+              discussions.
             </p>
           </div>
         </ScrollReveal>
@@ -167,7 +166,7 @@ export function ContactSection({ contacts }: ContactSectionProps) {
                       </div>
                     ) : (
                       <span className="text-[var(--text-muted)]">
-                        Editable in Admin CMS
+                        Not linked yet
                       </span>
                     )}
                   </div>

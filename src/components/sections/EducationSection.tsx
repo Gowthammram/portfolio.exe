@@ -27,7 +27,7 @@ export function EducationSection({ items }: EducationSectionProps) {
       <div className="mt-8 space-y-5">
         {items.map((edu, index) => (
           <ScrollReveal key={edu.id} delay={index * 0.06}>
-            <GlassPanel accent="cyan" cornerMarks className="p-6 sm:p-8">
+            <GlassPanel accent="cyan" className="p-6 sm:p-8">
               <div className="flex flex-col justify-between gap-4 border-b border-white/[0.07] pb-5 sm:flex-row sm:items-start">
                 <div className="flex items-start gap-3.5">
                   <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-secondary)]/35 bg-[var(--accent-secondary)]/10 text-[var(--accent-secondary)]">

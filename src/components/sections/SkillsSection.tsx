@@ -31,11 +31,11 @@ export function SkillsSection({ groups }: SkillsSectionProps) {
           <div className="space-y-3">
             <SectionLabel index="03" label="Skills & Stack" accent="green" />
             <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
-              Interactive Capability Matrix
+              Technical Skills
             </h2>
             <p className="max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-              Programming languages, AI/ML technologies, development tools, and
-              supporting technical skills — structured for live updates via CMS.
+              Programming languages, AI and machine learning workflows,
+              development tools, and core software engineering practices.
             </p>
           </div>
 
@@ -68,7 +68,7 @@ export function SkillsSection({ groups }: SkillsSectionProps) {
       </ScrollReveal>
 
       <ScrollReveal delay={0.06} className="mt-8">
-        <SkillVisualizer />
+        <SkillVisualizer groups={groups} />
       </ScrollReveal>
 
       <div className="mt-6 grid gap-5 md:grid-cols-2">
