@@ -203,8 +203,10 @@ create table if not exists public.published_content (
 );
 
 -- ----------------------------------------------------------------------------
--- 12. Triggers & Row Level Security Policies
+-- 12. Triggers, Table Grants & Row Level Security Policies
 -- ----------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+
 do $$
 declare
   tbl text;
@@ -229,6 +231,9 @@ begin
     );
 
     execute format('alter table public.%I enable row level security;', tbl);
+
+    execute format('grant select on public.%I to anon;', tbl);
+    execute format('grant select, insert, update, delete on public.%I to authenticated;', tbl);
 
     execute format('drop policy if exists "Public read published %I" on public.%I;', tbl, tbl);
     execute format(

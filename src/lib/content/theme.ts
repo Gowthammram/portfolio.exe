@@ -28,4 +28,5 @@ export interface LoadedPortfolioPayload {
   source: "supabase" | "local-fallback";
   publishedVersion?: number;
   lastPublishedAt?: string | null;
+  loadError?: string;
 }

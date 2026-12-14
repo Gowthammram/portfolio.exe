@@ -43,6 +43,8 @@ Open **Supabase Dashboard -> SQL Editor** and run these two files in order:
 2. [supabase/migrations/002_storage_and_seed.sql](../supabase/migrations/002_storage_and_seed.sql)
    - Creates the `portfolio-media` Storage bucket (5 MB limit, JPG/PNG/WEBP only) with public read and admin-only upload/delete policies.
    - Seeds the initial honest draft + published baseline content.
+3. [supabase/migrations/003_table_grants.sql](../supabase/migrations/003_table_grants.sql) *(if you ever see `permission denied for table profiles`)*
+   - Explicitly grants `SELECT` to `anon` and `SELECT, INSERT, UPDATE, DELETE` to `authenticated` on portfolio tables while keeping Row Level Security strictly enforced.
 
 ---
 

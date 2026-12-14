@@ -82,6 +82,10 @@ async function loadPortfolioByStage(
       .maybeSingle(),
   ]);
 
+  if (profileRes.error) {
+    throw new Error(profileRes.error.message);
+  }
+
   if (!profileRes.data) {
     return null;
   }
@@ -248,8 +252,17 @@ export async function getDraftPortfolioContent(
   try {
     const loaded = await loadPortfolioByStage(supabase, "draft");
     if (loaded) return loaded;
-  } catch {
-    // Fall back to defaults if draft rows aren't seeded yet
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to load draft from Supabase.";
+    console.error("[repository] getDraftPortfolioContent error:", message);
+    return {
+      content: DEFAULT_PORTFOLIO_CONTENT,
+      theme: DEFAULT_THEME_SETTINGS,
+      animation: DEFAULT_ANIMATION_SETTINGS,
+      source: "local-fallback",
+      loadError: `Database read error (${message}). Ensure supabase/migrations/003_table_grants.sql has been run in Supabase SQL Editor.`,
+    };
   }
 
   return {

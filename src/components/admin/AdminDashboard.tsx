@@ -71,7 +71,11 @@ export function AdminDashboard({
   const [statusBanner, setStatusBanner] = useState<{
     type: "success" | "error";
     text: string;
-  } | null>(null);
+  } | null>(
+    initialData.loadError
+      ? { type: "error", text: initialData.loadError }
+      : null
+  );
 
   const [confirmAction, setConfirmAction] = useState<
     | null
